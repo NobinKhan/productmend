@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import {
   Accordion,
   AccordionHeader,
@@ -88,8 +88,32 @@ function AlertIcon(props: { class?: string }) {
 }
 
 function ProductImage(props: { url: string | null; alt: string }) {
+  const original = () => props.url ?? "";
+  // Many stores publish http:// og:image URLs; upgrade to https for
+  // mixed-content safety, falling back to the original on error.
+  const upgraded = () =>
+    original().startsWith("http://") ? `https://${original().slice(7)}` : original();
+
+  const [src, setSrc] = createSignal(upgraded());
   const [failed, setFailed] = createSignal(false);
+
+  createEffect(
+    () => props.url,
+    () => {
+      setFailed(false);
+      setSrc(upgraded());
+    },
+  );
+
   const showImage = () => Boolean(props.url) && !failed();
+
+  const onError = () => {
+    if (src() !== original()) {
+      setSrc(original());
+    } else {
+      setFailed(true);
+    }
+  };
 
   return (
     <Show
@@ -107,12 +131,12 @@ function ProductImage(props: { url: string | null; alt: string }) {
       }
     >
       <img
-        src={props.url ?? ""}
+        src={src()}
         alt={props.alt}
         class="h-40 w-full border border-rule bg-carbon object-cover"
         loading="lazy"
         decoding="async"
-        onError={() => setFailed(true)}
+        onError={onError}
       />
     </Show>
   );
