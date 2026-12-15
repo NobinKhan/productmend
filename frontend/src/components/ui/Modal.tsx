@@ -44,15 +44,15 @@ export function Modal(props: ModalProps) {
         if (event.target === dialog) props.onClose();
       }}
     >
-      <div class="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4">
-        <h2 class="text-base font-bold tracking-[-0.01em]">{props.title}</h2>
+      <div class="flex items-start justify-between gap-4 border-b border-ink bg-carbon px-5 py-3">
+        <h2 class="font-mono text-[11px] font-bold uppercase tracking-[0.12em]">{props.title}</h2>
         <button
           type="button"
-          class="rounded-[4px] px-2 py-1 text-sm text-ink-muted hover:bg-subtle hover:text-ink"
+          class="border border-transparent px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-muted hover:border-ink hover:text-ink"
           aria-label="Close dialog"
           onClick={() => props.onClose()}
         >
-          ✕
+          Close
         </button>
       </div>
       <div class="px-5 py-4">{props.children}</div>

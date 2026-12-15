@@ -47,14 +47,19 @@ export function PublicReport(props: PublicReportProps) {
 
   return (
     <div class="space-y-5">
-      <div class="flex items-center gap-3">
-        <BrandMark class="h-9 w-9 shrink-0" />
-        <div>
-          <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-[-0.02em] text-ink">
-            Product page audit
-          </h1>
-          <p class="text-[12px] text-ink-muted">Prepared with ProductMend</p>
+      <div class="flex items-end justify-between gap-4 border-b-2 border-ink pb-2">
+        <div class="flex items-center gap-3">
+          <BrandMark class="h-9 w-9 shrink-0" />
+          <div>
+            <h1 class="font-display text-[clamp(1.5rem,3vw,2rem)] font-extrabold uppercase leading-none tracking-[-0.01em] text-ink">
+              Product page audit
+            </h1>
+            <p class="mt-1 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
+              Prepared with ProductMend
+            </p>
+          </div>
         </div>
+        <span class="stamp hidden text-ink-muted sm:inline">Filed</span>
       </div>
 
       <Show when={loading()}>

@@ -9,34 +9,47 @@ export interface ScoreSummaryProps {
 }
 
 export function ScoreSummary(props: ScoreSummaryProps) {
-  const tone = createMemo(() => {
-    const value = props.scores.overall;
-    if (value >= 75) return "text-accent";
-    if (value >= 50) return "text-warn";
-    return "text-danger";
-  });
+  const failed = createMemo(() => props.scores.overall < 50);
 
   return (
-    <Card>
-      <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
+    <Card
+      header={
+        <>
+          <h2 class="font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-ink">
+            Section 1 · Verdict
+          </h2>
+          <span class="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
+            Weighted overall grade
+          </span>
+        </>
+      }
+    >
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-10">
         <div class="shrink-0">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-            Overall score
-          </p>
-          <p class={["tabular mt-1 flex items-baseline gap-1 font-mono", tone()].join(" ")}>
-            <span class="text-[56px] font-semibold leading-none tracking-[-0.03em]">
+          <p class="flex items-baseline gap-1">
+            <span
+              class={[
+                "tabular font-mono text-[56px] font-bold leading-none",
+                failed() ? "text-stamp-red" : "text-pass",
+              ].join(" ")}
+            >
               {props.scores.overall}
             </span>
-            <span class="text-sm font-medium text-ink-muted">/100</span>
+            <span class="font-mono text-[13px] text-ink-muted">/100</span>
           </p>
+          <span class={["stamp mt-2", failed() ? "text-stamp-red" : "text-pass"].join(" ")}>
+            {failed() ? "Fail" : "Pass"}
+          </span>
         </div>
 
         <div class="min-w-0 flex-1">
-          <h2 class="text-[15px] font-bold tracking-[-0.01em]">What is costing you sales</h2>
-          <p class="mt-1 max-w-[30rem] text-[14px] leading-relaxed text-ink-secondary">
+          <h3 class="font-display text-[17px] font-bold tracking-[-0.01em] text-ink">
+            Inspector's note
+          </h3>
+          <p class="mt-1 max-w-[32rem] text-[14px] leading-relaxed text-ink-secondary">
             {props.summary}
           </p>
-          <div class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-3">
+          <div class="mt-4 grid gap-x-8 gap-y-3 border-t border-rule pt-3 sm:grid-cols-3">
             <ScoreBar label="CRO" hint="Conversion" value={props.scores.cro} compact />
             <ScoreBar label="SEO" hint="Search" value={props.scores.seo} compact />
             <ScoreBar label="GEO" hint="AI search" value={props.scores.geo} compact />

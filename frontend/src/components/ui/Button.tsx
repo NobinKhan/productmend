@@ -19,21 +19,21 @@ export interface ButtonProps {
 }
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-[6px] font-semibold " +
-  "select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 " +
+  "inline-flex items-center justify-center gap-2 rounded-[2px] font-mono font-semibold uppercase " +
+  "tracking-[0.08em] select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 " +
   "disabled:active:translate-y-0";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-white shadow-[var(--shadow-field)] hover:bg-accent-hover",
-  secondary: "bg-surface text-ink border border-strong shadow-[var(--shadow-field)] hover:border-ink-muted hover:bg-subtle",
-  ghost: "bg-transparent text-ink-secondary hover:bg-subtle hover:text-ink",
-  danger: "bg-danger text-white shadow-[var(--shadow-field)] hover:opacity-90",
+  primary: "bg-ink text-paper border border-ink hover:bg-blue-black hover:border-blue-black",
+  secondary: "bg-paper text-ink border border-ink hover:bg-carbon",
+  ghost: "bg-transparent text-ink-secondary border border-transparent hover:border-rule hover:text-ink",
+  danger: "bg-stamp-red text-paper border border-stamp-red hover:opacity-90",
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-[13px]",
-  md: "h-11 px-4 text-sm",
-  lg: "h-12 px-5 text-[15px]",
+  sm: "h-8 px-3 text-[11px]",
+  md: "h-10 px-4 text-[11px]",
+  lg: "h-11 px-5 text-[12px]",
 };
 
 export function Button(props: ButtonProps) {
@@ -49,17 +49,12 @@ export function Button(props: ButtonProps) {
       disabled={props.disabled || props.loading}
       aria-label={props["aria-label"]}
       aria-busy={props.loading ? "true" : undefined}
-      pendingAnnouncement="Loading"
+      pendingAnnouncement="Working"
       onClick={(event) => props.onClick?.(event)}
     >
       <Show when={props.loading}>
-        <svg
-          class="h-4 w-4 animate-spin"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
+        <svg class="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3" />
           <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
         </svg>
       </Show>

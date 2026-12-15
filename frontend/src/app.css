@@ -1,41 +1,40 @@
 @import "tailwindcss";
 
-/* ProductMend design tokens — DESIGN.md §3 (WCAG AA verified palette). */
+/*
+ * ProductMend — "Inspection sheet" world.
+ * The audit is a quality-control form: carbon-copy bands, ruled rows, rubber
+ * stamps, checkbox grids, measured mono values on paper stock. One positive
+ * stamp green for PASS/improved, one stamp red for FAIL.
+ */
 @theme {
-  --color-canvas: #fafaf8;
-  --color-surface: #ffffff;
-  --color-subtle: #f3f4f6;
-  --color-hairline: #e5e7eb;
-  --color-strong: #d1d5db;
-  --color-ink: #111315;
-  --color-ink-secondary: #4b5563;
-  /* Slightly darker than DESIGN.md's #6B7280 so muted text clears WCAG AA
-     (4.5:1) on the --color-subtle background too, not just on white. */
-  --color-ink-muted: #5c6371;
-  --color-accent: #0e7c5b;
-  --color-accent-hover: #0a6247;
-  --color-accent-soft: #ecfdf5;
-  --color-warn: #b45309;
-  --color-warn-soft: #fffbeb;
-  --color-danger: #c81e1e;
-  --color-danger-soft: #fef2f2;
+  --color-paper: #fbfbf7;
+  --color-paper-deep: #e2e3e3;
+  --color-carbon: #e8edf2;
+  --color-carbon-deep: #d7dee6;
+  --color-rule: #c9d2da;
+  --color-rule-strong: #8e9aa6;
+  --color-ink: #1b2430;
+  --color-ink-secondary: #41505f;
+  --color-ink-muted: #51606e;
+  --color-stamp-red: #b3261b;
+  --color-stamp-red-soft: #f7e9e7;
+  --color-pass: #0e7c5b;
+  --color-pass-soft: #e7f3ee;
+  --color-blue-black: #243b57;
 
-  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Archivo", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 
-  --radius-btn: 6px;
-  --radius-card: 10px;
-
-  /* Depth: offset + soft blur, never zero-offset halos. */
-  --shadow-panel: 0 1px 2px rgb(17 19 21 / 0.04), 0 10px 28px -14px rgb(17 19 21 / 0.14);
-  --shadow-field: 0 1px 2px rgb(17 19 21 / 0.05);
+  --radius-form: 2px;
+  --shadow-sheet: 0 1px 1px rgb(27 36 48 / 0.06), 0 18px 40px -24px rgb(27 36 48 / 0.45);
 }
 
 html {
-  background-color: var(--color-canvas);
+  background-color: var(--color-paper-deep);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  caret-color: var(--color-accent);
+  caret-color: var(--color-blue-black);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -45,11 +44,11 @@ body {
   min-height: 100dvh;
 }
 
-/* Even heading line breaks and no orphan words in body copy. */
 h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-display);
   text-wrap: balance;
 }
 
@@ -57,26 +56,24 @@ p {
   text-wrap: pretty;
 }
 
-/* Visible keyboard focus everywhere (DESIGN.md §3). */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-blue-black);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 1px;
 }
 
 a {
   text-underline-offset: 2px;
 }
 
-/* Theme the browser's own surfaces instead of shipping defaults. */
 ::selection {
-  background: var(--color-accent-soft);
+  background: var(--color-carbon);
   color: var(--color-ink);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-strong) transparent;
+  scrollbar-color: var(--color-rule-strong) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -84,44 +81,76 @@ a {
   height: 10px;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 ::-webkit-scrollbar-thumb {
-  background: var(--color-strong);
-  border: 3px solid var(--color-canvas);
-  border-radius: 999px;
+  background: var(--color-rule-strong);
+  border: 3px solid var(--color-paper);
+  border-radius: 0;
 }
 
-/* Subtle 150ms transitions, honoring reduced-motion. */
-a,
-button,
-input,
-textarea,
-select {
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    color 150ms ease-out,
-    box-shadow 150ms ease-out,
-    transform 150ms ease-out;
+/* The sheet: a paper stock page with a hairline and a soft desk shadow. */
+.sheet {
+  background: var(--color-paper, var(--color-paper));
+  border: 1px solid var(--color-rule);
+  box-shadow: var(--shadow-sheet);
 }
 
-/* One authored moment: results and panels settle in. */
-@keyframes rise-in {
+/* Carbon-copy band: the tinted strip that carries a form's header. */
+.carbon-band {
+  background: var(--color-carbon);
+  border-bottom: 2px solid var(--color-ink);
+}
+
+/* A ruled form row. */
+.rule-row {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+/* Rubber stamp: rotated, outlined, tracked caps. */
+.stamp {
+  display: inline-block;
+  border: 2px solid currentColor;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+/* Form label: tracked caps above a field. */
+.form-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/* Checkbox mark used in result rows. */
+.check-box {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--color-ink);
+  vertical-align: -2px;
+}
+
+@keyframes stamp-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: rotate(-2deg) scale(1.08);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: rotate(-2deg) scale(1);
   }
 }
 
-.rise-in {
-  animation: rise-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.stamp-in {
+  animation: stamp-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -135,22 +164,20 @@ select {
   }
 }
 
-/* Tabular numerals for every score/metric (DESIGN.md §3). */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Dialog defaults so the native element matches the surface system. */
 dialog {
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-paper);
   color: var(--color-ink);
   padding: 0;
-  max-width: min(32rem, calc(100vw - 2rem));
-  box-shadow: var(--shadow-panel);
+  max-width: min(34rem, calc(100vw - 2rem));
+  box-shadow: var(--shadow-sheet);
 }
 
 dialog::backdrop {
-  background: rgb(17 19 21 / 0.45);
+  background: rgb(27 36 48 / 0.5);
 }

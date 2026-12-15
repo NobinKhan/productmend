@@ -91,8 +91,9 @@ checklists. ProductMend's mechanism is different in four ways a checklist tool c
 - **Name:** ProductMend.
 - **Voice:** clarity, not flashy AI gimmicks — plain-English diagnoses, concrete fixes, no hype,
   no invented discounts, ratings, awards, or review counts.
-- **Visual direction** lives in `DESIGN.md` ("Editorial Commerce Workbench": crisp, high-contrast,
-  trustworthy, fast) and is binding for new work; this document does not restate it.
+- **Visual direction** lives in `DESIGN.md` ("The Inspection Sheet": the audit drawn as a
+  quality-control form on paper — carbon bands, ruled rows, rubber stamps) and is binding for new
+  work; this document does not restate it.
 
 ## Evidence on Hand
 

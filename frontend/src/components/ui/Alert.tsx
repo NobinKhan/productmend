@@ -10,42 +10,34 @@ export interface AlertProps {
   children?: JSX.Element;
 }
 
-const TONES: Record<AlertTone, { box: string; icon: string }> = {
-  error: { box: "border-danger/30 bg-danger-soft text-danger", icon: "M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" },
-  warning: { box: "border-warn/30 bg-warn-soft text-warn", icon: "M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" },
-  info: { box: "border-hairline bg-subtle text-ink-secondary", icon: "M12 8h.01M11 12h1v4h1" },
-  success: { box: "border-accent/30 bg-accent-soft text-accent", icon: "m5 13 4 4L19 7" },
+const TONES: Record<AlertTone, string> = {
+  error: "border-stamp-red bg-stamp-red-soft text-stamp-red",
+  warning: "border-stamp-red bg-stamp-red-soft text-stamp-red",
+  info: "border-rule-strong bg-carbon text-ink-secondary",
+  success: "border-pass bg-pass-soft text-pass",
 };
 
-/** Inline banner with an optional action (DESIGN.md §4). */
+/** Ruled notice box with a stamped title. */
 export function Alert(props: AlertProps) {
-  const tone = () => TONES[props.tone ?? "info"];
   return (
     <div
       role={props.tone === "error" ? "alert" : "status"}
-      class={["flex items-start gap-3 rounded-[6px] border px-3.5 py-3 text-[13px]", tone().box].join(" ")}
+      class={["border-l-0 border-2 px-3.5 py-2.5 text-[13px]", TONES[props.tone ?? "info"]].join(" ")}
     >
-      <svg
-        class="mt-0.5 h-4 w-4 shrink-0"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d={tone().icon} />
-      </svg>
-      <div class="min-w-0 flex-1">
-        <Show when={props.title}>
-          <p class="font-semibold">{props.title}</p>
-        </Show>
-        <Show when={props.children}>
-          <div class="[&:not(:first-child)]:mt-0.5 leading-relaxed">{props.children}</div>
-        </Show>
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
+          {props.tone === "error" ? "!" : props.tone === "success" ? "✓" : "i"}
+        </span>
+        <div class="min-w-0 flex-1">
+          <Show when={props.title}>
+            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.1em]">{props.title}</p>
+          </Show>
+          <Show when={props.children}>
+            <div class="mt-1 leading-relaxed [&:not(:first-child)]:mt-0.5">{props.children}</div>
+          </Show>
+        </div>
+        <Show when={props.action}>{props.action}</Show>
       </div>
-      <Show when={props.action}>{props.action}</Show>
     </div>
   );
 }

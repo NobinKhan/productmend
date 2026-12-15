@@ -21,32 +21,24 @@ export interface TabsProps {
   class?: string;
 }
 
-/**
- * Keyboard-accessible tabs built on `@ui-sdk/solid/tabs` (verified
- * Solid 2-compatible: peer deps `solid-js ^2.0.0`, built with Solid 2
- * `ownedWrite`/`transparent` APIs). Arrow keys, Home/End and focus
- * management come from the primitive.
- */
+/** Form tabs: mono caps, 2px ink underline, keyboard navigation from ui-sdk. */
 export function Tabs(props: TabsProps) {
   const initial = () => props.defaultValue ?? props.items[0]?.value;
 
   return (
     <div class={props.class}>
       <UiTabs defaultValue={initial()}>
-        <TabsList
-          aria-label={props.label}
-          class="flex gap-1 border-b border-hairline"
-        >
+        <TabsList aria-label={props.label} class="flex gap-1 border-b-2 border-ink">
           <For each={props.items}>
             {(item) => (
               <TabsTab
                 value={item.value}
                 class={(state) =>
                   [
-                    "relative -mb-px inline-flex min-h-11 items-center border-b-2 px-3 py-2 text-[13px] font-semibold",
+                    "relative -mb-0.5 inline-flex min-h-11 items-center border-b-2 px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em]",
                     state.selected
-                      ? "border-accent text-accent"
-                      : "border-transparent text-ink-secondary hover:text-ink",
+                      ? "border-stamp-red text-ink"
+                      : "border-transparent text-ink-muted hover:text-ink",
                   ].join(" ")
                 }
               >

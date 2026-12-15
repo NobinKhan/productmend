@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Floor plan — ProductMend</title>
+<style>
+  :root { --paper:#F4F1E8; --ink:#1C1B17; --emerald:#0E7C5B; --blue:#2F5D8A; --amber:#B45309; --red:#B3261B; }
+  * { box-sizing:border-box; margin:0; }
+  body { width:1440px; height:900px; background:var(--paper); color:var(--ink); font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+    background-image:linear-gradient(#dcd7c6 1px, transparent 1px), linear-gradient(90deg,#dcd7c6 1px, transparent 1px);
+    background-size:24px 24px; overflow:hidden; }
+  .wrap { padding:36px 48px; height:100%; display:flex; flex-direction:column; }
+  header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--ink); padding-bottom:14px; }
+  .brand { font-size:30px; font-weight:800; letter-spacing:-0.03em; display:flex; align-items:center; gap:12px; }
+  .brand .mk { width:30px; height:30px; background:var(--ink); color:var(--paper); display:grid; place-items:center; font-size:18px; }
+  .plan-no { font-family:"JetBrains Mono",monospace; font-size:13px; text-align:right; line-height:1.6; }
+  .legend { display:flex; gap:22px; margin-top:16px; font-family:"JetBrains Mono",monospace; font-size:12px; }
+  .legend i { display:inline-block; width:14px; height:14px; margin-right:6px; vertical-align:-2px; }
+  main { flex:1; display:grid; grid-template-columns: 520px 1fr; gap:56px; margin-top:34px; }
+  h1 { font-size:64px; line-height:0.98; letter-spacing:-0.035em; font-weight:800; }
+  h1 em { font-style:normal; color:var(--emerald); }
+  .sub { margin-top:22px; font-size:20px; line-height:1.45; color:#3a382f; max-width:430px; }
+  .facts { margin-top:30px; font-family:"JetBrains Mono",monospace; font-size:13px; line-height:2.1; }
+  .facts b { font-size:19px; margin-right:10px; }
+  .plan { border:2px solid var(--ink); background:#faf8f1; position:relative; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(5,1fr); gap:0; }
+  .cell { border:1px dashed #b9b3a0; position:relative; }
+  .fixture { border:2px solid var(--blue); background:#e9eef2; font-family:"JetBrains Mono",monospace; font-size:12px; padding:6px; }
+  .fixture.leak { border-color:var(--red); background:#f7e7e4; }
+  .fixture.fix { border-color:var(--emerald); background:#e7f3ee; }
+  .tag { position:absolute; top:6px; left:6px; font-size:11px; letter-spacing:.08em; }
+  .tick { position:absolute; right:8px; bottom:6px; font-size:11px; color:#6b6757; }
+  .rail { position:absolute; left:-26px; top:0; bottom:0; width:2px; background:var(--ink); }
+  footer { border-top:1px solid #b9b3a0; margin-top:22px; padding-top:12px; display:flex; justify-content:space-between;
+    font-family:"JetBrains Mono",monospace; font-size:12px; }
+  .stamp { border:2px solid var(--emerald); color:var(--emerald); padding:4px 10px; transform:rotate(-2deg); font-weight:700; letter-spacing:.1em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mk">M</span>ProductMend</div>
+    <div class="plan-no">PLAN PM-0041<br />AURORA DESK LAMP · PAGE</div>
+  </header>
+  <div class="legend">
+    <span><i style="background:var(--red)"></i>LEAK</span>
+    <span><i style="background:var(--emerald)"></i>FIXED</span>
+    <span><i style="background:var(--blue)"></i>SECTION</span>
+    <span><i style="background:var(--amber)"></i>MEASURE</span>
+  </div>
+  <main>
+    <div>
+      <h1>Find the leaks in your <em>floor plan</em>.</h1>
+      <p class="sub">Paste a product URL. ProductMend measures every fixture on the page and marks what costs you sales.</p>
+      <div class="facts">
+        <div><b>41</b>/100 overall score</div>
+        <div><b>4</b>leaks measured</div>
+        <div><b>0</b>sign-ups to run it</div>
+      </div>
+    </div>
+    <div class="plan">
+      <div class="rail"></div>
+      <div class="cell fixture fix" style="grid-column:1/span 6; grid-row:1"><span class="tag">01 · HERO / H1</span><span class="tick">240 × 64</span></div>
+      <div class="cell fixture" style="grid-column:1/span 3; grid-row:2/span 2"><span class="tag">02 · GALLERY</span><span class="tick">4 imgs · 1 no alt</span></div>
+      <div class="cell fixture leak" style="grid-column:4/span 3; grid-row:2"><span class="tag">03 · PRICE / OFFER</span><span class="tick">no availability</span></div>
+      <div class="cell fixture leak" style="grid-column:4/span 3; grid-row:3"><span class="tag">04 · DESCRIPTION</span><span class="tick">312 words · specs only</span></div>
+      <div class="cell fixture leak" style="grid-column:1/span 4; grid-row:4"><span class="tag">05 · TRUST STRIP</span><span class="tick">shipping · returns · warranty</span></div>
+      <div class="cell fixture fix" style="grid-column:5/span 2; grid-row:4"><span class="tag">06 · FAQ</span><span class="tick">3 answer-ready</span></div>
+      <div class="cell fixture" style="grid-column:1/span 6; grid-row:5"><span class="tag">07 · CTA</span><span class="tick">"Add to Cart"</span></div>
+    </div>
+  </main>
+  <footer>
+    <span>schema.org/Product · FAQPage · JSON-LD READY</span>
+    <span class="stamp">FIX QUEUED</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -9,21 +9,18 @@ export interface CardProps {
   children: JSX.Element;
 }
 
-/** Clean surface panel with a 1px hairline border (DESIGN.md §4). */
+/** A form section: paper stock, ink rule, carbon header band. */
 export function Card(props: CardProps) {
   return (
-    <section
-      class={[
-        "rounded-[10px] border border-hairline bg-surface",
-        props.class ?? "",
-      ].join(" ")}
-    >
+    <section class={["border border-rule-strong bg-paper", props.class ?? ""].join(" ")}>
       <Show when={props.header}>
-        <header class="border-b border-hairline px-5 py-4">{props.header}</header>
+        <header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink bg-carbon px-4 py-2.5">
+          {props.header}
+        </header>
       </Show>
-      <div class={props.padded === false ? "" : "px-5 py-4"}>{props.children}</div>
+      <div class={props.padded === false ? "" : "px-4 py-4"}>{props.children}</div>
       <Show when={props.footer}>
-        <footer class="border-t border-hairline px-5 py-3">{props.footer}</footer>
+        <footer class="border-t border-rule-strong px-4 py-2">{props.footer}</footer>
       </Show>
     </section>
   );

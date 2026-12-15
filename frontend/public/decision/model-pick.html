@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Inspection sheet — ProductMend</title>
+<style>
+  :root { --form:#FBFBF7; --ink:#1B2430; --red:#B3261B; --blue:#243B57; --carbon:#E8EDF2; --line:#c9d2da; }
+  * { box-sizing:border-box; margin:0; }
+  body { width:1440px; height:900px; background:#e6e2d8; color:var(--ink); font-family:"Plus Jakarta Sans",system-ui,sans-serif; overflow:hidden; padding:34px 40px; }
+  .sheet { background:var(--form); height:100%; border:1px solid var(--line); box-shadow:0 18px 40px -22px rgba(27,36,48,.45); display:flex; flex-direction:column; }
+  .carbon { background:var(--carbon); border-bottom:2px solid var(--ink); padding:14px 26px; display:flex; justify-content:space-between; align-items:center; }
+  .carbon .no { font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.06em; }
+  .title { font-size:26px; font-size:26px; font-weight:800; letter-spacing:-0.02em; }
+  main { flex:1; display:grid; grid-template-columns: 470px 1fr; gap:44px; padding:30px 30px 0; }
+  h1 { font-size:56px; line-height:1; letter-spacing:-0.035em; font-weight:800; }
+  .sub { margin-top:18px; font-size:19px; line-height:1.5; color:#41505f; max-width:400px; }
+  .stamp { margin-top:26px; display:inline-block; border:3px solid var(--red); color:var(--red); font-family:"JetBrains Mono",monospace;
+    font-size:26px; font-weight:700; padding:8px 16px; transform:rotate(-4deg); letter-spacing:.06em; }
+  table { width:100%; border-collapse:collapse; font-family:"JetBrains Mono",monospace; font-size:13px; }
+  th { text-align:left; font-size:11px; letter-spacing:.1em; border-bottom:2px solid var(--ink); padding:8px 6px; }
+  td { border-bottom:1px solid var(--line); padding:9px 6px; vertical-align:top; }
+  .x { color:var(--red); font-weight:700; }
+  .ok { color:#0E7C5B; font-weight:700; }
+  .box { display:inline-block; width:13px; height:13px; border:1.5px solid var(--ink); vertical-align:-2px; margin-right:6px; }
+  .score { font-size:40px; font-weight:700; color:var(--red); }
+  footer { margin-top:auto; border-top:2px solid var(--ink); padding:14px 26px; display:flex; justify-content:space-between; align-items:center;
+    font-family:"JetBrains Mono",monospace; font-size:12px; }
+  .sig { border-bottom:1px solid var(--ink); width:280px; display:inline-block; margin-left:10px; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="carbon">
+      <span class="no">FORM QC-100 · PRODUCT PAGE INSPECTION · PAGE 1 OF 1</span>
+      <span class="no">AURORA DESK LAMP</span>
+    </div>
+    <main>
+      <div>
+        <h1>Every page gets inspected.</h1>
+        <p class="sub">Paste a product URL. ProductMend measures each row and stamps the verdict.</p>
+        <div class="stamp">41/100 · FAIL</div>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>CHECK</th><th>MEASURED</th><th>RESULT</th></tr></thead>
+          <tbody>
+            <tr><td><span class="box"></span>Product schema</td><td>no image · brand · sku</td><td class="x">✕ FAIL</td></tr>
+            <tr><td><span class="box"></span>Offer availability</td><td>missing</td><td class="x">✕ FAIL</td></tr>
+            <tr><td><span class="box"></span>Description benefits</td><td>312 words · specs only</td><td class="x">✕ FAIL</td></tr>
+            <tr><td><span class="box"></span>Trust microcopy</td><td>shipping · returns · warranty</td><td class="x">✕ FAIL</td></tr>
+            <tr><td><span class="box"></span>FAQ / FAQPage schema</td><td>none present</td><td class="x">✕ FAIL</td></tr>
+            <tr><td><span class="box"></span>Image alt text</td><td>4 of 6 missing</td><td class="x">✕ FAIL</td></tr>
+            <tr><td><span class="box"></span>Primary CTA</td><td>"Add to Cart"</td><td class="ok">✓ PASS</td></tr>
+            <tr><td><span class="box"></span>Viewport meta</td><td>present</td><td class="ok">✓ PASS</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <footer>
+      <span>INSPECTOR<span class="sig"></span></span>
+      <span>schema.org/Product · FAQPage · READY TO PASTE</span>
+    </footer>
+  </div>
+</body>
+</html>

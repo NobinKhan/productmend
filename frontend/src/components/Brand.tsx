@@ -14,8 +14,9 @@ export interface BrandMarkProps {
 }
 
 export function BrandMark(props: BrandMarkProps) {
-  const stroke = () => (props.tone === "inverse" ? "#FFFFFF" : "var(--color-ink)");
-  const stitch = () => (props.tone === "inverse" ? "#FFFFFF" : "var(--color-emerald)");
+  const stroke = () => (props.tone === "inverse" ? "#FBFBF7" : "var(--color-ink)");
+  // The stitch is the correction mark: stamp red on paper, paper on ink fills.
+  const stitch = () => (props.tone === "inverse" ? "#FBFBF7" : "var(--color-stamp-red)");
 
   return (
     <svg

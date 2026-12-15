@@ -3,7 +3,7 @@ import { Brand } from "./components/Brand";
 import { Landing } from "./pages/Landing";
 import { PublicReport } from "./pages/PublicReport";
 
-/** Path-based routing for the Day-2 surface: `/` and `/r/:token`. */
+/** Path-based routing for `/` and `/r/:token`. */
 export function App() {
   const [path, setPath] = createSignal(window.location.pathname);
 
@@ -24,34 +24,36 @@ export function App() {
   const isLanding = createMemo(() => path() === "/" || path() === "");
 
   return (
-    <div class="flex min-h-dvh flex-col bg-canvas">
+    <div class="flex min-h-dvh flex-col bg-paper-deep">
       <a
         href="#main"
-        class="absolute left-4 top-4 z-50 -translate-y-24 rounded-[6px] bg-surface px-3 py-2 text-sm font-semibold shadow-[var(--shadow-panel)] transition-transform focus:translate-y-0"
+        class="absolute left-4 top-4 z-50 -translate-y-24 border border-ink bg-paper px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-transform focus:translate-y-0"
       >
         Skip to content
       </a>
 
-      <header class="border-b border-hairline bg-surface">
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <header class="border-b-2 border-ink bg-paper">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
           <a href="/" class="flex items-center gap-2.5" aria-label="ProductMend home">
             <Brand />
-            <span class="hidden text-[12px] text-ink-muted sm:inline">
-              CRO · SEO · AI-search audits
-            </span>
           </a>
-          <nav aria-label="Primary">
-            <a
-              href="/"
-              class="rounded-[6px] px-2.5 py-1.5 text-[13px] font-semibold text-ink-secondary hover:bg-subtle hover:text-ink"
-            >
-              New audit
-            </a>
-          </nav>
+          <div class="flex items-center gap-4">
+            <span class="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted sm:inline">
+              Form PM-100 · Rev 1
+            </span>
+            <nav aria-label="Primary">
+              <a
+                href="/"
+                class="border border-ink px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink hover:bg-carbon"
+              >
+                New inspection
+              </a>
+            </nav>
+          </div>
         </div>
       </header>
 
-      <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <Show when={isLanding()}>
           <Landing />
         </Show>
@@ -61,27 +63,32 @@ export function App() {
         </Show>
 
         <Show when={!isLanding() && !publicToken()}>
-          <div class="mx-auto max-w-md py-16 text-center">
-            <h1 class="text-xl font-bold tracking-[-0.02em]">Page not found</h1>
-            <p class="mt-2 text-[14px] text-ink-secondary">
+          <div class="mx-auto max-w-md border border-rule-strong bg-paper px-6 py-10 text-center">
+            <span class="stamp text-stamp-red">Not found</span>
+            <h1 class="mt-4 font-display text-xl font-extrabold uppercase tracking-[-0.01em]">
+              No such form
+            </h1>
+            <p class="mt-2 text-[13px] text-ink-secondary">
               This link does not point to a ProductMend page.
             </p>
             <a
               href="/"
-              class="mt-4 inline-block rounded-[6px] bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-field)] hover:bg-accent-hover"
+              class="mt-4 inline-block border border-ink bg-ink px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-paper hover:bg-blue-black"
             >
-              Run a free audit
+              Run an inspection
             </a>
           </div>
         </Show>
       </main>
 
-      <footer class="border-t border-hairline">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-2 px-4 py-4 sm:px-6">
-          <p class="text-[12px] text-ink-muted">
-            ProductMend — CRO, SEO &amp; AI-search audits for e-commerce product pages.
+      <footer class="border-t-2 border-ink bg-paper">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-2.5 sm:px-6">
+          <p class="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-muted">
+            ProductMend · CRO, SEO &amp; AI-search inspection for product pages
           </p>
-          <p class="text-[12px] text-ink-muted">Rust · Turso · SolidJS · Fireworks</p>
+          <p class="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-muted">
+            Rust · Turso · SolidJS · Fireworks
+          </p>
         </div>
       </footer>
     </div>
