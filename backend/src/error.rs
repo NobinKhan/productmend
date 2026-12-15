@@ -26,7 +26,7 @@ pub enum AppError {
     #[error("{0}")]
     NotFound(String),
     /// 413 — fetched product page exceeded the size cap.
-    #[error("The product page is too large to audit (over 2 MB).")]
+    #[error("The product page is too large to audit (over 4 MB).")]
     PayloadTooLarge,
     /// 429 — rate limit exceeded.
     #[error("{0}")]

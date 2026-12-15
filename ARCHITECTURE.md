@@ -154,7 +154,7 @@ CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 1. **SSRF-Safe URL Fetcher (`ssrf_fetch.rs`):**
    - Allow ONLY `http://` and `https://` schemes; reject credentials in URLs.
    - Resolve hostname via DNS **before** connecting; reject any IP in loopback (`127.0.0.0/8`, `::1`), RFC1918 private (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), link-local / cloud metadata (`169.254.0.0/16`, `fe80::/10`), CGNAT (`100.64.0.0/10`), or unique local IPv6 (`fc00::/7`).
-   - Re-validate every redirect hop (max 3 redirects), enforce 8s connect/read timeout, and cap response body at **2 MB**.
+   - Re-validate every redirect hop (max 3 redirects), enforce 8s connect/read timeout, and cap response body at **4 MB** (real Shopify pages routinely exceed 2 MB).
 2. **Bot & Cost Protection:**
    - Verify Cloudflare Turnstile token server-side on `POST /api/v1/audits/free` (allow a dev bypass flag ONLY when `APP_ENV=development`).
    - Enforce in-memory + DB-backed rate limits: 2 anonymous audits/IP/hour; workspace monthly quotas by plan.

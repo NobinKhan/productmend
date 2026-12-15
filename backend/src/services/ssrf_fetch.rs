@@ -76,8 +76,15 @@ pub async fn fetch_page(cfg: &Config, raw_url: &str) -> Result<FetchedPage, AppE
         }
 
         if status >= 400 {
+            // Stores commonly answer bots with 403/429/503 — point the visitor
+            // at the paste-HTML path instead of a dead end.
+            let hint = if matches!(status, 401 | 403 | 429 | 503) {
+                " This store blocks automated requests — use the \"paste the page HTML\" option instead."
+            } else {
+                ""
+            };
             return Err(AppError::FetchFailed(format!(
-                "Target site responded with HTTP {status}."
+                "Target site responded with HTTP {status}.{hint}"
             )));
         }
 

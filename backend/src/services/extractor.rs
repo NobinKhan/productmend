@@ -44,7 +44,9 @@ pub fn extract(html: &str, final_url: &str) -> ExtractedPage {
     let visible = visible_text(&doc);
     let (price, currency) = detect_price(&doc, &jsonld_nodes, &og_price_amount, &og_price_currency);
 
-    let imgs = select(&doc, "img");
+    // Content images only: scope to <main> when the page has one, and skip
+    // client-side template srcs (Shopify-style "#[...]" / "{{...}}").
+    let imgs = content_images(&doc);
     let img_count = imgs.len();
     let imgs_missing_alt = imgs
         .iter()
@@ -54,7 +56,7 @@ pub fn extract(html: &str, final_url: &str) -> ExtractedPage {
                 .unwrap_or(true)
         })
         .count();
-    let primary_img = find_primary_image(&doc, og_image.as_deref());
+    let primary_img = find_primary_image(&imgs, og_image.as_deref());
     let hero_lazy_loading = primary_img
         .map(|img| {
             img.attr("loading")
@@ -62,15 +64,23 @@ pub fn extract(html: &str, final_url: &str) -> ExtractedPage {
                 .unwrap_or(false)
         })
         .unwrap_or(false);
-    let primary_image_url = primary_img
-        .or_else(|| imgs.first().copied())
-        .map(|img| {
-            img.attr("src")
-                .or_else(|| img.attr("data-src"))
-                .unwrap_or_default()
-                .to_string()
-        })
-        .filter(|url| url.starts_with("http://") || url.starts_with("https://"));
+    // og:image is the store's own hero choice — trust it when the DOM has no
+    // usable match (many stores render galleries client-side).
+    // The store's own og:image wins when present: it is the hero the merchant
+    // chose, and galleries are often rendered client-side.
+    let primary_image_url = og_image
+        .clone()
+        .filter(|src| is_usable_image_src(src))
+        .or_else(|| {
+            primary_img
+                .map(|img| {
+                    img.attr("src")
+                        .or_else(|| img.attr("data-src"))
+                        .unwrap_or_default()
+                        .to_string()
+                })
+                .filter(|src| is_usable_image_src(src))
+        });
 
     // JSON-LD coverage flags.
     let product_nodes: Vec<&serde_json::Value> = jsonld_nodes
@@ -342,18 +352,73 @@ fn first_attr(doc: &Html, css: &str, attr: &str) -> Option<String> {
 }
 
 fn heading_texts(doc: &Html, tag: &str) -> Vec<String> {
-    select(doc, tag)
-        .iter()
-        .map(|element| {
-            element
-                .text()
-                .collect::<String>()
-                .split_whitespace()
-                .collect::<Vec<_>>()
-                .join(" ")
+    let mut seen: Vec<String> = Vec::new();
+    for element in select(doc, tag) {
+        let text = element
+            .text()
+            .collect::<String>()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        if text.is_empty() {
+            continue;
+        }
+        // A heading this long is polluted by hidden menus/option lists (a real
+        // storefront pattern), so it cannot name the product.
+        if text.chars().count() > 140 {
+            continue;
+        }
+        if seen.iter().any(|existing| existing == &text) {
+            continue;
+        }
+        seen.push(text);
+        if seen.len() >= 20 {
+            break;
+        }
+    }
+    seen
+}
+
+/// True when a src can be shown without client-side templating.
+fn is_usable_image_src(src: &str) -> bool {
+    (src.starts_with("http://") || src.starts_with("https://"))
+        && !src.contains("#[")
+        && !src.contains("{{")
+        && !src.contains("${")
+}
+
+/// Images that belong to the page content (not nav/footer chrome).
+fn content_images(doc: &Html) -> Vec<ElementRef<'_>> {
+    let has_main = !select(doc, "main").is_empty();
+    let css = if has_main { "main img" } else { "img" };
+    select(doc, css)
+        .into_iter()
+        .filter(|img| {
+            let src = img
+                .attr("src")
+                .or_else(|| img.attr("data-src"))
+                .unwrap_or_default();
+            // Tracking pixels and spacers are not product content.
+            let tiny = img
+                .attr("width")
+                .and_then(|w| w.parse::<u32>().ok())
+                .map(|w| w <= 2)
+                .unwrap_or(false)
+                || img
+                    .attr("height")
+                    .and_then(|h| h.parse::<u32>().ok())
+                    .map(|h| h <= 2)
+                    .unwrap_or(false);
+            if tiny || src.contains("pixel") || src.contains("analytics") {
+                return false;
+            }
+            is_usable_image_src(src)
+                || img
+                    .attr("data-src")
+                    .map(is_usable_image_src)
+                    .unwrap_or(false)
+                || img.attr("srcset").is_some()
         })
-        .filter(|text| !text.is_empty())
-        .take(20)
         .collect()
 }
 
@@ -474,8 +539,11 @@ fn scan_for_price(text: &str) -> Option<(String, String)> {
 
 /// Finds the primary product image: og:image match first, then the first
 /// `<img>` whose src is a public URL and does not look like UI chrome.
-fn find_primary_image<'a>(doc: &'a Html, og_image: Option<&str>) -> Option<ElementRef<'a>> {
-    let imgs = select(doc, "img");
+fn find_primary_image<'a>(
+    imgs: &[ElementRef<'a>],
+    og_image: Option<&str>,
+) -> Option<ElementRef<'a>> {
+    // 1) The exact og:image element.
     if let Some(og) = og_image {
         if let Some(found) = imgs
             .iter()
@@ -485,55 +553,78 @@ fn find_primary_image<'a>(doc: &'a Html, og_image: Option<&str>) -> Option<Eleme
             return Some(found);
         }
     }
-    imgs.iter().copied().find(|img| {
-        img.attr("src")
-            .or_else(|| img.attr("data-src"))
-            .map(|src| {
-                (src.starts_with("http://") || src.starts_with("https://"))
-                    && !src.to_ascii_lowercase().contains("logo")
-                    && !src.to_ascii_lowercase().contains("icon")
-                    && !src.to_ascii_lowercase().contains("sprite")
-                    && !src.to_ascii_lowercase().contains("pixel")
-                    && !src.to_ascii_lowercase().contains("badge")
-                    && !src.to_ascii_lowercase().contains("placeholder")
-            })
-            .unwrap_or(false)
-    })
+
+    // 2) First content image that is not chrome.
+    imgs.iter().copied().find(|img| !is_chrome_image(img))
+}
+
+fn is_chrome_image(img: &ElementRef<'_>) -> bool {
+    let src = img
+        .attr("src")
+        .or_else(|| img.attr("data-src"))
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    [
+        "logo",
+        "icon",
+        "sprite",
+        "pixel",
+        "badge",
+        "placeholder",
+        "nav_lite",
+        "avatar",
+    ]
+    .iter()
+    .any(|needle| src.contains(needle))
 }
 
 /// Detects the primary CTA button/link text.
 fn detect_cta(doc: &Html) -> Option<String> {
-    const CTA_PATTERNS: [&str; 6] = [
+    const CTA_PATTERNS: [&str; 8] = [
         "add to cart",
         "add to bag",
         "buy now",
         "checkout",
         "order now",
         "purchase",
+        "pre-order",
+        "subscribe",
     ];
-    let candidates: Vec<String> =
-        select(doc, "a, button, input[type='submit'], input[type='button']")
-            .iter()
-            .map(|element| {
-                let label = element
-                    .text()
-                    .collect::<String>()
-                    .split_whitespace()
-                    .collect::<Vec<_>>()
-                    .join(" ");
-                let value = element
-                    .attr("value")
-                    .map(str::to_string)
-                    .unwrap_or_default();
-                format!("{label} {value}")
-            })
-            .collect();
-    for pattern in CTA_PATTERNS {
-        for candidate in &candidates {
-            let lower = candidate.to_ascii_lowercase();
-            if lower.contains(pattern) {
-                return Some(candidate.trim().to_string());
+    // Real storefronts frequently render the buy button client-side and leave
+    // only a label attribute on a custom element (e.g. Shopify's
+    // `<add-to-cart data-label-add-to-cart="ADD TO CART">`), so attributes are
+    // scanned alongside visible text.
+    let mut candidates: Vec<String> = Vec::new();
+    for element in select(
+        doc,
+        "a, button, input, [aria-label], [data-label-add-to-cart], add-to-cart, buy-now",
+    ) {
+        let label = element
+            .text()
+            .collect::<String>()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        for attr in [
+            "value",
+            "aria-label",
+            "data-label-add-to-cart",
+            "data-label-preorder",
+        ] {
+            if let Some(value) = element.attr(attr) {
+                candidates.push(value.trim().to_string());
             }
+        }
+        if !label.is_empty() {
+            candidates.push(label);
+        }
+    }
+    for pattern in CTA_PATTERNS {
+        if let Some(candidate) = candidates
+            .iter()
+            .find(|candidate| candidate.to_ascii_lowercase().contains(pattern))
+        {
+            return Some(candidate.trim().to_string());
         }
     }
     None
@@ -557,6 +648,9 @@ fn extract_description(doc: &Html) -> String {
     if paragraphs.is_empty() {
         return String::new();
     }
+    // Variant selectors and carousels repeat the same copy; keep it once.
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    paragraphs.retain(|(_, text)| seen.insert(text.clone()));
     paragraphs.sort_by_key(|(_, text)| std::cmp::Reverse(text.len()));
     paragraphs.truncate(DESCRIPTION_PARAGRAPH_COUNT);
     paragraphs.sort_by_key(|(index, _)| *index);
@@ -582,6 +676,23 @@ fn extract_description(doc: &Html) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Dev helper: run the extractor against a real saved page.
+    /// `EXTRACT_FIXTURE=/tmp/page.html EXTRACT_URL=https://store/p cargo test
+    /// extract_fixture -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn extract_fixture() {
+        let path = std::env::var("EXTRACT_FIXTURE").expect("EXTRACT_FIXTURE not set");
+        let url =
+            std::env::var("EXTRACT_URL").unwrap_or_else(|_| "https://example.test/p".to_string());
+        let html = std::fs::read_to_string(&path).expect("fixture unreadable");
+        let page = extract(&html, &url);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&page).expect("serializes")
+        );
+    }
 
     const SAMPLE_PAGE: &str = r#"
 <!DOCTYPE html>
@@ -712,6 +823,56 @@ mod tests {
         assert!(page.description_text.contains("desk lamp"));
         assert!(!page.description_text.contains("alert"));
         assert!(page.word_count > 10);
+    }
+
+    #[test]
+    fn drops_polluted_h1_skips_templated_images_and_reads_attribute_cta() {
+        // Real storefront shapes: an h1 polluted by a hidden edition menu,
+        // client-side templated image srcs, and a custom-element buy button.
+        let html = r#"
+        <html><body><main>
+          <h1>Camera Edition Carryology Essentials Edition Google Edition Heritage Edition
+              INNOVERA Edition Premium Edition Previous Edition Second Edition Single Rail
+              System Third Edition Gaming Edition FutureGrain Edition Clay Owl Edition New</h1>
+          <img src="https://cdn.example.com/#[sku.currency]/#[sku.code]/0" alt="">
+          <img src="https://cdn.example.com/hero.jpg" alt="Hero shot">
+          <add-to-cart data-label-add-to-cart="ADD TO CART"></add-to-cart>
+          <p>This wallet hides an extra section for bills and cards, and it does so without
+             adding bulk to your pocket.</p>
+        </main></body></html>"#;
+        let page = extract(html, "https://example.com/p");
+        assert!(page.h1s.is_empty(), "polluted h1 must not name the product");
+        assert_eq!(page.img_count, 1, "templated srcs are not content images");
+        assert_eq!(
+            page.primary_image_url.as_deref(),
+            Some("https://cdn.example.com/hero.jpg")
+        );
+        assert_eq!(page.cta_text.as_deref(), Some("ADD TO CART"));
+    }
+
+    #[test]
+    fn falls_back_to_og_image_when_gallery_is_client_side() {
+        let html = r#"
+        <html><head>
+          <meta property="og:image" content="https://cdn.example.com/og-hero.jpg">
+        </head><body><main>
+          <img src="https://cdn.example.com/#[sku.currency]/#[sku.code]/0">
+        </main></body></html>"#;
+        let page = extract(html, "https://example.com/p");
+        assert_eq!(
+            page.primary_image_url.as_deref(),
+            Some("https://cdn.example.com/og-hero.jpg")
+        );
+    }
+
+    #[test]
+    fn deduplicates_repeated_description_paragraphs() {
+        let paragraph = "A slim all-rounder with classic good looks and clever hidden storage for \
+                         bills, cards and coins without adding bulk to your pocket.";
+        let html =
+            format!("<html><body><main><p>{paragraph}</p><p>{paragraph}</p></main></body></html>");
+        let page = extract(&html, "https://example.com/p");
+        assert_eq!(page.description_text.matches("slim all-rounder").count(), 1);
     }
 
     #[test]

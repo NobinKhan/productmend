@@ -135,7 +135,7 @@ impl Config {
             fetch_connect_timeout_secs: env_u64("FETCH_CONNECT_TIMEOUT_SECS", 8)?,
             fetch_total_timeout_secs: env_u64("FETCH_TOTAL_TIMEOUT_SECS", 16)?,
             fetch_max_redirects: env_u32("FETCH_MAX_REDIRECTS", 3)?,
-            fetch_max_body_bytes: env_usize("FETCH_MAX_BODY_BYTES", 2 * 1024 * 1024)?,
+            fetch_max_body_bytes: env_usize("FETCH_MAX_BODY_BYTES", 4 * 1024 * 1024)?,
         };
 
         if app_env == AppEnv::Production {
