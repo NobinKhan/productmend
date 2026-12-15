@@ -1,0 +1,33 @@
+# Rust backend
+backend/target/
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+backend/*.db-journal
+backend/.env
+
+# Frontend (SolidJS v2 + Vite, Day 2)
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.vinxi/
+frontend/.nitro/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Agent tooling (re-installable via scripts/bootstrap-skills.sh; lockfile is committed)
+.agents/
+.claude/
+.codex/
+
+# Logs
+*.log
