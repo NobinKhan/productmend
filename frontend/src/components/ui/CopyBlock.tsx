@@ -29,25 +29,39 @@ export function CopyBlock(props: CopyBlockProps) {
   onCleanup(() => window.clearTimeout(resetTimer));
 
   return (
-    <div class="overflow-hidden rounded-[6px] border border-hairline">
-      <div class="flex items-center justify-between gap-3 border-b border-hairline bg-subtle px-3 py-1.5">
-        <span class="text-[11px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
+    <div class="overflow-hidden rounded-[6px] bg-subtle">
+      <div class="flex items-center justify-between gap-3 border-b border-hairline px-3 py-1.5">
+        <span class="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
           {props.label ?? "Copy"}
         </span>
         <button
           type="button"
-          class="rounded-[4px] px-2 py-1 text-[12px] font-semibold text-ink-secondary hover:bg-hairline hover:text-ink"
+          class="shrink-0 rounded-[4px] border border-transparent px-2 py-1 text-[12px] font-semibold text-ink-secondary hover:border-hairline hover:bg-surface hover:text-ink"
           onClick={() => void copy()}
           aria-live="polite"
         >
           <Show when={copied()} fallback={<Show when={failed()} fallback={<>Copy</>}>Copy failed</Show>}>
-            Copied
+            <span class="inline-flex items-center gap-1 text-accent">
+              <svg
+                viewBox="0 0 24 24"
+                class="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m5 13 4 4L19 7" />
+              </svg>
+              Copied
+            </span>
           </Show>
         </button>
       </div>
       <pre
         class={[
-          "max-w-[78ch] overflow-auto bg-surface px-3 py-2.5 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-ink",
+          "max-w-[78ch] overflow-auto px-3 py-2.5 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-ink",
           props.maxHeightClass ?? "max-h-72",
         ].join(" ")}
       >

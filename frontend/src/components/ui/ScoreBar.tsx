@@ -30,7 +30,7 @@ export function ScoreBar(props: ScoreBarProps) {
         <div>
           <span class="text-[13px] font-semibold text-ink">{props.label}</span>
           {props.hint ? (
-            <span class="ml-2 text-[11px] text-ink-muted">{props.hint}</span>
+            <span class="ml-2 text-[12px] text-ink-muted">{props.hint}</span>
           ) : null}
         </div>
         <span class={["tabular font-mono text-sm font-semibold", textColor()].join(" ")}>

@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
+import { Button as UiButton } from "@ui-sdk/solid/button";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -10,7 +11,8 @@ export interface ButtonProps {
   loading?: boolean;
   disabled?: boolean;
   type?: "button" | "submit";
-  onClick?: (event: MouseEvent) => void;
+  /** Return a Promise to keep the button pending until it settles. */
+  onClick?: (event: MouseEvent) => void | Promise<unknown>;
   class?: string;
   "aria-label"?: string;
   children: JSX.Element;
@@ -18,13 +20,14 @@ export interface ButtonProps {
 
 const BASE =
   "inline-flex items-center justify-center gap-2 rounded-[6px] font-semibold " +
-  "select-none disabled:cursor-not-allowed disabled:opacity-55";
+  "select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 " +
+  "disabled:active:translate-y-0";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-hover",
-  secondary: "bg-surface text-ink border border-strong hover:bg-subtle",
+  primary: "bg-accent text-white shadow-[var(--shadow-field)] hover:bg-accent-hover",
+  secondary: "bg-surface text-ink border border-strong shadow-[var(--shadow-field)] hover:border-ink-muted hover:bg-subtle",
   ghost: "bg-transparent text-ink-secondary hover:bg-subtle hover:text-ink",
-  danger: "bg-danger text-white hover:opacity-90",
+  danger: "bg-danger text-white shadow-[var(--shadow-field)] hover:opacity-90",
 };
 
 const SIZES: Record<ButtonSize, string> = {
@@ -40,12 +43,13 @@ export function Button(props: ButtonProps) {
     [BASE, VARIANTS[variant()], SIZES[size()], props.class ?? ""].join(" ");
 
   return (
-    <button
+    <UiButton
       type={props.type ?? "button"}
       class={classes()}
       disabled={props.disabled || props.loading}
-      aria-busy={props.loading ? "true" : undefined}
       aria-label={props["aria-label"]}
+      aria-busy={props.loading ? "true" : undefined}
+      pendingAnnouncement="Loading"
       onClick={(event) => props.onClick?.(event)}
     >
       <Show when={props.loading}>
@@ -60,6 +64,6 @@ export function Button(props: ButtonProps) {
         </svg>
       </Show>
       {props.children}
-    </button>
+    </UiButton>
   );
 }

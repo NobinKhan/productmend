@@ -1,4 +1,5 @@
 import { createEffect, createSignal, Show } from "solid-js";
+import { BrandMark } from "../components/Brand";
 import { Alert } from "../components/ui/Alert";
 import { ApiError, api } from "../lib/api";
 import type { AuditResponse } from "../types/api";
@@ -46,9 +47,15 @@ export function PublicReport(props: PublicReportProps) {
 
   return (
     <div class="space-y-5">
-      <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-[-0.02em] text-ink">
-        Product page audit
-      </h1>
+      <div class="flex items-center gap-3">
+        <BrandMark class="h-9 w-9 shrink-0" />
+        <div>
+          <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-[-0.02em] text-ink">
+            Product page audit
+          </h1>
+          <p class="text-[12px] text-ink-muted">Prepared with ProductMend</p>
+        </div>
+      </div>
 
       <Show when={loading()}>
         <p class="text-[13px] text-ink-muted" role="status">

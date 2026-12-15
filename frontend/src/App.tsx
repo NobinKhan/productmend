@@ -1,4 +1,5 @@
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import { Brand } from "./components/Brand";
 import { Landing } from "./pages/Landing";
 import { PublicReport } from "./pages/PublicReport";
 
@@ -23,18 +24,18 @@ export function App() {
   const isLanding = createMemo(() => path() === "/" || path() === "");
 
   return (
-    <div class="min-h-dvh bg-canvas">
+    <div class="flex min-h-dvh flex-col bg-canvas">
       <a
         href="#main"
-        class="fixed left-4 top-4 z-50 -translate-y-24 rounded-[6px] bg-surface px-3 py-2 text-sm font-semibold shadow-md transition-transform focus:translate-y-0"
+        class="absolute left-4 top-4 z-50 -translate-y-24 rounded-[6px] bg-surface px-3 py-2 text-sm font-semibold shadow-[var(--shadow-panel)] transition-transform focus:translate-y-0"
       >
         Skip to content
       </a>
 
       <header class="border-b border-hairline bg-surface">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a href="/" class="flex items-baseline gap-2">
-            <span class="text-[15px] font-extrabold tracking-[-0.02em] text-ink">ProductMend</span>
+          <a href="/" class="flex items-center gap-2.5" aria-label="ProductMend home">
+            <Brand />
             <span class="hidden text-[12px] text-ink-muted sm:inline">
               CRO · SEO · AI-search audits
             </span>
@@ -50,7 +51,7 @@ export function App() {
         </div>
       </header>
 
-      <main id="main" class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <Show when={isLanding()}>
           <Landing />
         </Show>
@@ -67,13 +68,22 @@ export function App() {
             </p>
             <a
               href="/"
-              class="mt-4 inline-block rounded-[6px] bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover"
+              class="mt-4 inline-block rounded-[6px] bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-field)] hover:bg-accent-hover"
             >
               Run a free audit
             </a>
           </div>
         </Show>
       </main>
+
+      <footer class="border-t border-hairline">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-2 px-4 py-4 sm:px-6">
+          <p class="text-[12px] text-ink-muted">
+            ProductMend — CRO, SEO &amp; AI-search audits for e-commerce product pages.
+          </p>
+          <p class="text-[12px] text-ink-muted">Rust · Turso · SolidJS · Fireworks</p>
+        </div>
+      </footer>
     </div>
   );
 }

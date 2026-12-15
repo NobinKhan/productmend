@@ -18,41 +18,40 @@ export interface ReportViewProps {
 export function ReportView(props: ReportViewProps) {
   return (
     <div class="space-y-5">
-      <Card>
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
-              Audited page
-            </p>
-            <a
-              href={props.report.target_url}
-              target="_blank"
-              rel="noreferrer noopener"
-              class="mt-0.5 block truncate font-mono text-[13px] text-accent underline-offset-2 hover:underline"
-            >
-              {props.report.target_url}
-            </a>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-hairline pb-3">
+        <a
+          href={props.report.target_url}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="min-w-0 max-w-full truncate font-mono text-[13px] font-medium text-accent hover:underline"
+        >
+          {props.report.target_url}
+        </a>
+        <dl class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[12px] text-ink-muted">
+          <div class="flex gap-1">
+            <dt>Model</dt>
+            <dd class="font-mono text-ink-secondary">{props.report.model_used}</dd>
           </div>
-          <dl class="flex flex-wrap gap-x-6 gap-y-1 text-[12px] text-ink-muted">
+          <span aria-hidden="true" class="hidden text-hairline sm:inline">
+            |
+          </span>
+          <div class="flex gap-1">
+            <dt>Latency</dt>
+            <dd class="tabular font-mono text-ink-secondary">
+              {(props.report.latency_ms / 1000).toFixed(1)}s
+            </dd>
+          </div>
+          <Show when={props.report.created_at}>
+            <span aria-hidden="true" class="text-hairline">
+              |
+            </span>
             <div class="flex gap-1">
-              <dt>Model:</dt>
-              <dd class="font-mono text-ink-secondary">{props.report.model_used}</dd>
+              <dt>Created</dt>
+              <dd class="tabular font-mono text-ink-secondary">{props.report.created_at}</dd>
             </div>
-            <div class="flex gap-1">
-              <dt>Latency:</dt>
-              <dd class="tabular font-mono text-ink-secondary">
-                {(props.report.latency_ms / 1000).toFixed(1)}s
-              </dd>
-            </div>
-            <Show when={props.report.created_at}>
-              <div class="flex gap-1">
-                <dt>Created:</dt>
-                <dd class="tabular font-mono text-ink-secondary">{props.report.created_at}</dd>
-              </div>
-            </Show>
-          </dl>
-        </div>
-      </Card>
+          </Show>
+        </dl>
+      </div>
 
       <ScoreSummary scores={props.report.scores} summary={props.report.summary} />
 
@@ -66,8 +65,8 @@ export function ReportView(props: ReportViewProps) {
 
       <Card
         header={
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="text-base font-bold tracking-[-0.01em]">Ship kit</h2>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 class="text-[17px] font-bold tracking-[-0.02em]">Ship kit</h2>
             <p class="text-[12px] text-ink-muted">Copy, paste, publish.</p>
           </div>
         }
@@ -81,8 +80,8 @@ export function ReportView(props: ReportViewProps) {
 
       <Show when={!props.publicView && props.report.public_token}>
         {(token) => (
-          <Card header={<h2 class="text-base font-bold tracking-[-0.01em]">Share this report</h2>}>
-            <p class="mb-2 text-[13px] text-ink-secondary">
+          <Card header={<h2 class="text-[17px] font-bold tracking-[-0.02em]">Share this report</h2>}>
+            <p class="mb-3 max-w-[30rem] text-[13px] leading-relaxed text-ink-secondary">
               Anyone with this link can view this audit — no workspace data is exposed. It expires
               in 24 hours.
             </p>

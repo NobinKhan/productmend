@@ -1,5 +1,5 @@
-import { createMemo, For, Show } from "solid-js";
-import { createSignal } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { HeroSample } from "../components/HeroSample";
 import { Turnstile } from "../components/Turnstile";
 import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
@@ -21,6 +21,12 @@ const STEP_ORDER: { step: AuditStep; message: string }[] = [
   { step: "rewriting_product_page", message: "Rewriting the product page" },
 ];
 
+const FACTS = [
+  { value: "10 s", label: "from URL to a rewritten page" },
+  { value: "3", label: "export formats: copy, HTML, JSON-LD" },
+  { value: "0", label: "sign-ups to run your first audit" },
+];
+
 export function Landing() {
   const [url, setUrl] = createSignal("");
   const [pastedHtml, setPastedHtml] = createSignal("");
@@ -33,6 +39,7 @@ export function Landing() {
   const [result, setResult] = createSignal<AuditResponse | null>(null);
 
   const canSubmit = createMemo(() => !running() && url().trim().length > 0);
+  const completed = createMemo(() => steps().filter((entry) => entry.status === "done").length);
 
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
@@ -55,7 +62,6 @@ export function Landing() {
                 if (entry.step === event.step) {
                   return { ...entry, message: event.message, status: "active" };
                 }
-                // Everything before the active step is done.
                 const activeIndex = STEP_ORDER.findIndex((s) => s.step === event.step);
                 const entryIndex = STEP_ORDER.findIndex((s) => s.step === entry.step);
                 return entryIndex < activeIndex ? { ...entry, status: "done" } : entry;
@@ -78,19 +84,38 @@ export function Landing() {
   };
 
   return (
-    <div class="space-y-8">
-      <section aria-labelledby="hero-heading" class="max-w-3xl">
-        <h1
-          id="hero-heading"
-          class="text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.12] tracking-[-0.025em] text-ink"
-        >
-          Turn any product page into a page that converts.
-        </h1>
-        <p class="mt-3 max-w-[32rem] text-[15px] leading-relaxed text-ink-secondary">
-          Paste a live product URL. ProductMend scores the page for conversion, SEO and AI-search
-          visibility, shows exactly where revenue leaks, and rewrites it — with a copy-paste
-          schema kit — in about ten seconds.
-        </p>
+    <div class="space-y-10">
+      <section
+        aria-labelledby="hero-heading"
+        class="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center"
+      >
+        <div>
+          <h1
+            id="hero-heading"
+            class="max-w-[18ch] text-[clamp(2.25rem,4.5vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink"
+          >
+            Turn any product page into a page that converts.
+          </h1>
+          <p class="mt-4 max-w-[30rem] text-[15px] leading-relaxed text-ink-secondary">
+            Paste a live product URL. ProductMend scores the page for conversion, SEO and AI-search
+            visibility, shows exactly where revenue leaks, and rewrites it — with a copy-paste
+            schema kit.
+          </p>
+          <dl class="mt-7 space-y-2">
+            <For each={FACTS}>
+              {(fact) => (
+                <div class="flex items-baseline gap-3">
+                  <dt class="w-14 shrink-0 tabular font-mono text-lg font-semibold tracking-[-0.02em] text-ink">
+                    {fact.value}
+                  </dt>
+                  <dd class="text-[12px] leading-snug text-ink-muted">{fact.label}</dd>
+                </div>
+              )}
+            </For>
+          </dl>
+        </div>
+
+        <HeroSample />
       </section>
 
       <Card>
@@ -99,7 +124,7 @@ export function Landing() {
             <label for="product-url" class="mb-1.5 block text-[13px] font-semibold text-ink">
               Product page URL
             </label>
-            <div class="flex flex-col gap-2 sm:flex-row">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-0 sm:rounded-[6px] sm:border sm:border-strong sm:bg-surface sm:shadow-[var(--shadow-field)] sm:focus-within:border-accent">
               <input
                 id="product-url"
                 type="url"
@@ -109,9 +134,15 @@ export function Landing() {
                 placeholder="https://yourstore.com/products/example"
                 value={url()}
                 onInput={(event) => setUrl(event.currentTarget.value)}
-                class="h-11 w-full rounded-[6px] border border-strong bg-surface px-3 font-mono text-[13px] text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                class="h-12 w-full rounded-[6px] border border-strong bg-surface px-3.5 font-mono text-[13px] text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:min-w-0 sm:flex-1 sm:border-0 sm:shadow-none sm:focus:border-0"
               />
-              <Button type="submit" size="lg" loading={running()} disabled={!canSubmit()}>
+              <Button
+                type="submit"
+                size="lg"
+                loading={running()}
+                disabled={!canSubmit()}
+                class="sm:h-12 sm:rounded-l-none sm:px-6"
+              >
                 {running() ? "Auditing…" : "Audit & Fix Page"}
               </Button>
             </div>
@@ -128,7 +159,9 @@ export function Landing() {
               aria-controls="paste-html-panel"
               onClick={() => setShowPaste((open) => !open)}
             >
-              {showPaste() ? "Hide HTML paste fallback" : "Store blocking scrapers? Paste the page HTML instead"}
+              {showPaste()
+                ? "Hide HTML paste fallback"
+                : "Store blocking scrapers? Paste the page HTML instead"}
             </button>
             <Show when={showPaste()}>
               <div id="paste-html-panel" class="mt-2">
@@ -172,62 +205,82 @@ export function Landing() {
         </Show>
 
         <Show when={steps().length > 0}>
-          <ol class="mt-5 space-y-2" aria-live="polite" aria-label="Audit progress">
-            <For each={steps()}>
-              {(entry) => (
-                <li class="flex items-center gap-3 text-[13px]">
-                  <Show
-                    when={entry.status === "done"}
-                    fallback={
-                      <Show
-                        when={entry.status === "active"}
-                        fallback={
+          <div class="mt-5 rounded-[6px] border border-hairline bg-subtle px-4 py-3">
+            <div class="flex items-baseline justify-between gap-3">
+              <p class="text-[12px] font-semibold text-ink">
+                {running() ? "Auditing your page" : error() ? "Stopped before finishing" : "Audit complete"}
+              </p>
+              <span class="tabular font-mono text-[11px] text-ink-muted">
+                {completed()}/{steps().length}
+              </span>
+            </div>
+            <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-hairline">
+              <div
+                class="h-full rounded-full bg-accent transition-[width] duration-300 ease-out"
+                style={{ width: `${Math.round((completed() / steps().length) * 100)}%` }}
+              />
+            </div>
+            <ol class="mt-3 space-y-1.5" aria-live="polite" aria-label="Audit progress">
+              <For each={steps()}>
+                {(entry) => (
+                  <li class="flex items-center gap-2.5 text-[13px]">
+                    <Show
+                      when={entry.status === "done"}
+                      fallback={
+                        <Show
+                          when={entry.status === "active"}
+                          fallback={
+                            <span
+                              class="inline-block h-1.5 w-1.5 rounded-full bg-strong"
+                              aria-hidden="true"
+                            />
+                          }
+                        >
                           <span
-                            class="inline-block h-2 w-2 rounded-full bg-strong"
+                            class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent"
                             aria-hidden="true"
                           />
-                        }
-                      >
-                        <span
-                          class="inline-block h-2 w-2 animate-pulse rounded-full bg-accent"
-                          aria-hidden="true"
-                        />
-                      </Show>
-                    }
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      class="h-4 w-4 text-accent"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
+                        </Show>
+                      }
                     >
-                      <path d="m5 13 4 4L19 7" />
-                    </svg>
-                  </Show>
-                  <span
-                    class={
-                      entry.status === "pending"
-                        ? "text-ink-muted"
-                        : entry.status === "active"
-                          ? "font-semibold text-ink"
-                          : "text-ink-secondary"
-                    }
-                  >
-                    {entry.message}…
-                  </span>
-                </li>
-              )}
-            </For>
-          </ol>
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="h-3.5 w-3.5 text-accent"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.25"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m5 13 4 4L19 7" />
+                      </svg>
+                    </Show>
+                    <span
+                      class={
+                        entry.status === "pending"
+                          ? "text-ink-muted"
+                          : entry.status === "active"
+                            ? "font-semibold text-ink"
+                            : "text-ink-secondary"
+                      }
+                    >
+                      {entry.message}…
+                    </span>
+                  </li>
+                )}
+              </For>
+            </ol>
+          </div>
         </Show>
       </Card>
 
       <Show when={result()}>
-        {(report) => <ReportView report={report()} />}
+        {(report) => (
+          <div class="rise-in">
+            <ReportView report={report()} />
+          </div>
+        )}
       </Show>
     </div>
   );
