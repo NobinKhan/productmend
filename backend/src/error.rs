@@ -13,16 +13,15 @@ pub enum AppError {
     /// 400 — invalid client input (bad URL, missing fields, oversized page).
     #[error("{0}")]
     Validation(String),
-    /// 401 — missing or invalid session. (Constructed by the Day-2 auth
-    /// middleware.)
+    /// 401 — missing or invalid session.
     #[error("Authentication required")]
-    #[allow(dead_code)] // used from Day 2 (auth middleware)
     Unauthorized(String),
     /// 403 — authenticated but lacking the required RBAC permission.
-    /// (Constructed by the Day-2 RBAC middleware.)
     #[error("{0}")]
-    #[allow(dead_code)] // used from Day 2 (RBAC middleware)
     Forbidden(String),
+    /// 409 — conflicting state (e.g. email already registered).
+    #[error("{0}")]
+    Conflict(String),
     /// 404 — audit / workspace / share token not found.
     #[error("{0}")]
     NotFound(String),
@@ -49,6 +48,7 @@ impl AppError {
             AppError::Validation(m) => (StatusCode::BAD_REQUEST, "validation", m.clone()),
             AppError::Unauthorized(m) => (StatusCode::UNAUTHORIZED, "unauthorized", m.clone()),
             AppError::Forbidden(m) => (StatusCode::FORBIDDEN, "forbidden", m.clone()),
+            AppError::Conflict(m) => (StatusCode::CONFLICT, "conflict", m.clone()),
             AppError::NotFound(m) => (StatusCode::NOT_FOUND, "not_found", m.clone()),
             AppError::PayloadTooLarge => (
                 StatusCode::PAYLOAD_TOO_LARGE,

@@ -1,15 +1,17 @@
 //! HTTP routes and the shared application state.
 
 pub mod audits;
+pub mod auth;
 pub mod health;
 pub mod public_share;
+pub mod workspaces;
 
 use std::{net::SocketAddr, sync::Arc};
 
 use axum::{
     extract::ConnectInfo,
     http::{HeaderMap, Method},
-    routing::{get, post},
+    routing::{get, patch, post},
     Router,
 };
 use tower_http::cors::{AllowOrigin, CorsLayer};
@@ -43,11 +45,43 @@ pub fn router(state: SharedState) -> Router {
                 .expect("FRONTEND_ORIGIN must be a valid origin URL"),
         ))
         .allow_methods([Method::GET, Method::POST, Method::PATCH, Method::DELETE])
-        .allow_headers([axum::http::header::CONTENT_TYPE]);
+        .allow_headers([axum::http::header::CONTENT_TYPE])
+        .allow_credentials(true);
 
     Router::new()
+        // Health
         .route("/api/v1/health", get(health::health))
+        // Auth
+        .route("/api/v1/auth/register", post(auth::register))
+        .route("/api/v1/auth/login", post(auth::login))
+        .route("/api/v1/auth/logout", post(auth::logout))
+        .route("/api/v1/auth/me", get(auth::me))
+        // Workspaces & team
+        .route("/api/v1/workspaces", get(workspaces::list))
+        .route("/api/v1/workspaces/switch", post(workspaces::switch))
+        .route(
+            "/api/v1/workspaces/members",
+            get(workspaces::members).post(workspaces::invite),
+        )
+        .route(
+            "/api/v1/workspaces/members/{user_id}",
+            patch(workspaces::update_role),
+        )
+        // Audits
         .route("/api/v1/audits/free", post(audits::free_audit))
+        .route(
+            "/api/v1/audits",
+            get(audits::list_audits).post(audits::create_audit),
+        )
+        .route(
+            "/api/v1/audits/{id}",
+            get(audits::get_audit).delete(audits::delete_audit),
+        )
+        .route(
+            "/api/v1/audits/{id}/share",
+            post(audits::share_audit).delete(audits::revoke_share),
+        )
+        // Public share view
         .route(
             "/api/v1/public/reports/{token}",
             get(public_share::get_public_report),

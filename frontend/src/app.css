@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* ProductMend design tokens — DESIGN.md §3 (WCAG AA verified palette). */
+@theme {
+  --color-canvas: #fafaf8;
+  --color-surface: #ffffff;
+  --color-subtle: #f3f4f6;
+  --color-hairline: #e5e7eb;
+  --color-strong: #d1d5db;
+  --color-ink: #111315;
+  --color-ink-secondary: #4b5563;
+  /* Slightly darker than DESIGN.md's #6B7280 so muted text clears WCAG AA
+     (4.5:1) on the --color-subtle background too, not just on white. */
+  --color-ink-muted: #5c6371;
+  --color-accent: #0e7c5b;
+  --color-accent-hover: #0a6247;
+  --color-accent-soft: #ecfdf5;
+  --color-warn: #b45309;
+  --color-warn-soft: #fffbeb;
+  --color-danger: #c81e1e;
+  --color-danger-soft: #fef2f2;
+
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-btn: 6px;
+  --radius-card: 10px;
+}
+
+html {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+/* Even heading line breaks and no orphan words in body copy. */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Visible keyboard focus everywhere (DESIGN.md §3). */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Subtle 150ms transitions, honoring reduced-motion. */
+a,
+button,
+input,
+textarea,
+select {
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tabular numerals for every score/metric (DESIGN.md §3). */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dialog defaults so the native element matches the surface system. */
+dialog {
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  padding: 0;
+  max-width: min(32rem, calc(100vw - 2rem));
+}
+
+dialog::backdrop {
+  background: rgb(17 19 21 / 0.45);
+}

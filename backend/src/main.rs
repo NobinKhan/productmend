@@ -4,6 +4,7 @@
 //! the SSRF-safe HTTP client, Turnstile, rate limiter, and Fireworks client
 //! into shared state, and serves the API with CORS + security headers.
 
+mod auth;
 mod config;
 mod db;
 mod domain;

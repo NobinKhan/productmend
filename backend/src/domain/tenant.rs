@@ -1,10 +1,5 @@
 //! Multi-tenant domain models: users, workspaces, roles, permissions, and
 //! the per-request `TenantContext`.
-//!
-//! These types are exercised by the Day-2 auth/RBAC and workspace routes
-//! (docs/BUILD_PLAN.md); the Day-1 anonymous pipeline does not use them yet.
-
-#![allow(dead_code)]
 
 use serde::{Deserialize, Serialize};
 
@@ -16,6 +11,27 @@ pub enum Role {
     Admin,
     Member,
     Viewer,
+}
+
+impl Role {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Role::Owner => "owner",
+            Role::Admin => "admin",
+            Role::Member => "member",
+            Role::Viewer => "viewer",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "owner" => Some(Role::Owner),
+            "admin" => Some(Role::Admin),
+            "member" => Some(Role::Member),
+            "viewer" => Some(Role::Viewer),
+            _ => None,
+        }
+    }
 }
 
 /// Declarative RBAC permissions enforced centrally in `auth/`.
@@ -68,4 +84,13 @@ pub struct MemberDto {
     pub full_name: String,
     pub role: Role,
     pub created_at: String,
+}
+
+/// `GET /api/v1/auth/me` response.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AuthMeResponse {
+    pub user: UserDto,
+    pub workspaces: Vec<WorkspaceDto>,
+    pub active_workspace_id: String,
+    pub role: Role,
 }

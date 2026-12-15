@@ -237,6 +237,16 @@ pub struct AuditResponse {
     pub public_token: Option<String>,
 }
 
+/// Compact row for the workspace audit history list (no heavy JSON blobs).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AuditSummary {
+    pub id: String,
+    pub target_url: String,
+    pub source_mode: SourceMode,
+    pub scores: Scores,
+    pub created_at: String,
+}
+
 /// Live SSE progress step labels streamed during an audit run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

@@ -12,8 +12,13 @@ path = "src/main.rs"
 [dependencies]
 # Web framework (verified live on crates.io 2026-12-15)
 axum = "0.8.9"
+axum-extra = { version = "0.12.6", features = ["cookie"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time", "net"] }
 tower-http = { version = "0.7.1", features = ["cors", "set-header"] }
+
+# Auth: Argon2id password hashing (0.6 generates salts internally) + random tokens
+argon2 = { version = "0.6", features = ["getrandom"] }
+getrandom = "0.4"
 
 # Database: Rust-native Turso crate (NOT legacy libsql) — verified live on
 # crates.io 2026-12-15. Pinned to the newest 0.9 pre-release because the

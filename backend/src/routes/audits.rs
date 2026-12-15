@@ -1,11 +1,11 @@
-//! Audit routes. Day 1 implements the anonymous, Turnstile-protected,
-//! IP-rate-limited `POST /api/v1/audits/free` SSE endpoint (Day 2 adds the
-//! authenticated workspace endpoints).
+//! Audit routes: anonymous free audit (Turnstile + IP rate limit), the
+//! authenticated workspace audit pipeline, audit history/CRUD, and share
+//! links. Both pipelines share one SSE implementation.
 
 use std::{convert::Infallible, net::SocketAddr, time::Duration};
 
 use axum::{
-    extract::{rejection::JsonRejection, ConnectInfo, State},
+    extract::{rejection::JsonRejection, ConnectInfo, Path, Query, State},
     http::HeaderMap,
     response::sse::{Event, KeepAlive, Sse},
     Json,
@@ -14,8 +14,17 @@ use futures_core::Stream;
 use serde::Deserialize;
 
 use crate::{
-    db::repos::audit_repo::{self, NewAudit, StoredAudit},
-    domain::audit::{AuditResponse, AuditStep, AuditStepEvent, ExtractedPage, SourceMode},
+    auth::{self, rbac::require_permission},
+    db::repos::{
+        audit_repo::{self, NewAudit, StoredAudit},
+        workspace_repo,
+    },
+    domain::{
+        audit::{
+            AuditResponse, AuditStep, AuditStepEvent, AuditSummary, ExtractedPage, SourceMode,
+        },
+        tenant::{Permission, TenantContext},
+    },
     error::AppError,
     routes::{client_ip, SharedState},
     services::{ephemeral, extractor, ssrf_fetch, turnstile},
@@ -32,10 +41,31 @@ pub struct FreeAuditRequest {
     pub turnstile_token: String,
 }
 
-/// Anonymous free audit — streams SSE `step` progress events, then a final
-/// `result` event with the full `AuditResponse` and an ephemeral share
-/// token, or an `error` event if a stage fails mid-stream.
-#[allow(clippy::type_complexity)]
+#[derive(Debug, Deserialize)]
+pub struct AuditRequest {
+    pub url: String,
+    pub html: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct PageQuery {
+    pub limit: Option<i64>,
+    pub offset: Option<i64>,
+}
+
+/// Who owns the audit row being persisted.
+enum AuditOwner {
+    Anonymous,
+    Workspace(TenantContext),
+}
+
+// ---------------------------------------------------------------------------
+// Anonymous free audit
+// ---------------------------------------------------------------------------
+
+/// `POST /api/v1/audits/free` — Turnstile + IP rate-limited anonymous audit.
+/// Streams SSE `step` events, then a `result` event with the full
+/// `AuditResponse` and an ephemeral share token, or an `error` event.
 pub async fn free_audit(
     State(state): State<SharedState>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
@@ -44,8 +74,6 @@ pub async fn free_audit(
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, AppError> {
     let Json(request) = body
         .map_err(|rejection| AppError::Validation(format!("Invalid request body: {rejection}")))?;
-
-    // --- Pre-stream gates (must return proper HTTP status codes) ---
 
     let ip = client_ip(&headers, &ConnectInfo(addr));
     if !state.free_limiter.allow(ip) {
@@ -72,30 +100,161 @@ pub async fn free_audit(
         }
     }
 
-    if request.url.trim().is_empty() {
+    let (url, pasted_html, source_mode) = validate_target(&request.url, request.html)?;
+    Ok(Sse::new(audit_stream(
+        state,
+        url,
+        pasted_html,
+        source_mode,
+        AuditOwner::Anonymous,
+    ))
+    .keep_alive(KeepAlive::new().interval(Duration::from_secs(15))))
+}
+
+// ---------------------------------------------------------------------------
+// Authenticated workspace audit
+// ---------------------------------------------------------------------------
+
+/// `POST /api/v1/audits` — authenticated SSE audit saved to the active
+/// workspace (quota-enforced).
+pub async fn create_audit(
+    State(state): State<SharedState>,
+    tenant: TenantContext,
+    body: Result<Json<AuditRequest>, JsonRejection>,
+) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, AppError> {
+    require_permission(tenant.role, Permission::AuditCreate)?;
+    let Json(request) = body
+        .map_err(|rejection| AppError::Validation(format!("Invalid request body: {rejection}")))?;
+
+    let limit = workspace_repo::monthly_audit_limit(&state.db, &tenant.workspace_id)
+        .await?
+        .unwrap_or(0);
+    let used = workspace_repo::count_audits_this_month(&state.db, &tenant.workspace_id).await?;
+    if limit > 0 && used >= limit {
+        return Err(AppError::RateLimited(format!(
+            "This workspace has used its {limit} audits for the month. Upgrade the plan to run \
+             more."
+        )));
+    }
+
+    let (url, pasted_html, source_mode) = validate_target(&request.url, request.html)?;
+    Ok(Sse::new(audit_stream(
+        state,
+        url,
+        pasted_html,
+        source_mode,
+        AuditOwner::Workspace(tenant),
+    ))
+    .keep_alive(KeepAlive::new().interval(Duration::from_secs(15))))
+}
+
+/// `GET /api/v1/audits` — paginated workspace audit history.
+pub async fn list_audits(
+    State(state): State<SharedState>,
+    tenant: TenantContext,
+    Query(page): Query<PageQuery>,
+) -> Result<Json<Vec<AuditSummary>>, AppError> {
+    require_permission(tenant.role, Permission::AuditRead)?;
+    let limit = page.limit.unwrap_or(20);
+    let offset = page.offset.unwrap_or(0);
+    Ok(Json(
+        audit_repo::list_for_workspace(&state.db, &tenant, limit, offset).await?,
+    ))
+}
+
+/// `GET /api/v1/audits/{id}`
+pub async fn get_audit(
+    State(state): State<SharedState>,
+    tenant: TenantContext,
+    Path(audit_id): Path<String>,
+) -> Result<Json<AuditResponse>, AppError> {
+    require_permission(tenant.role, Permission::AuditRead)?;
+    let stored = audit_repo::get_for_workspace(&state.db, &tenant, &audit_id)
+        .await?
+        .ok_or_else(|| AppError::NotFound("Audit not found.".to_string()))?;
+    Ok(Json(response_from_stored(&stored, None)?))
+}
+
+/// `DELETE /api/v1/audits/{id}`
+pub async fn delete_audit(
+    State(state): State<SharedState>,
+    tenant: TenantContext,
+    Path(audit_id): Path<String>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    require_permission(tenant.role, Permission::AuditDelete)?;
+    let deleted = audit_repo::delete_for_workspace(&state.db, &tenant, &audit_id).await?;
+    if deleted == 0 {
+        return Err(AppError::NotFound("Audit not found.".to_string()));
+    }
+    Ok(Json(serde_json::json!({ "deleted": true })))
+}
+
+/// `POST /api/v1/audits/{id}/share` — creates (or rotates) a public link.
+pub async fn share_audit(
+    State(state): State<SharedState>,
+    tenant: TenantContext,
+    Path(audit_id): Path<String>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    require_permission(tenant.role, Permission::AuditShare)?;
+    if !audit_repo::workspace_owns_audit(&state.db, &tenant, &audit_id).await? {
+        return Err(AppError::NotFound("Audit not found.".to_string()));
+    }
+    let public_token = auth::random_token()?;
+    audit_repo::create_share(&state.db, &public_token, &audit_id, &tenant).await?;
+    Ok(Json(serde_json::json!({
+        "public_token": public_token,
+    })))
+}
+
+/// `DELETE /api/v1/audits/{id}/share` — revokes active public links.
+pub async fn revoke_share(
+    State(state): State<SharedState>,
+    tenant: TenantContext,
+    Path(audit_id): Path<String>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    require_permission(tenant.role, Permission::AuditShare)?;
+    let revoked = audit_repo::revoke_shares(&state.db, &tenant, &audit_id).await?;
+    Ok(Json(serde_json::json!({ "revoked": revoked })))
+}
+
+// ---------------------------------------------------------------------------
+// Shared pipeline
+// ---------------------------------------------------------------------------
+
+fn validate_target(
+    raw_url: &str,
+    html: Option<String>,
+) -> Result<(String, Option<String>, SourceMode), AppError> {
+    if raw_url.trim().is_empty() {
         return Err(AppError::Validation(
             "Please provide the product page URL.".to_string(),
         ));
     }
-    let parsed = url::Url::parse(request.url.trim())
+    let parsed = url::Url::parse(raw_url.trim())
         .map_err(|_| AppError::Validation("Please provide a valid absolute URL.".to_string()))?;
     if !matches!(parsed.scheme(), "http" | "https") {
         return Err(AppError::Validation(
             "Only http and https URLs are supported.".to_string(),
         ));
     }
-
-    let pasted_html = request.html.filter(|html| html.trim().len() > 200);
+    let pasted_html = html.filter(|html| html.trim().len() > 200);
     let source_mode = if pasted_html.is_some() {
         SourceMode::HtmlPaste
     } else {
         SourceMode::Url
     };
+    Ok((raw_url.trim().to_string(), pasted_html, source_mode))
+}
 
-    // --- SSE pipeline ---
-    let url = request.url.trim().to_string();
-
-    let stream = async_stream::stream! {
+/// The SSE audit pipeline shared by anonymous and workspace audits.
+fn audit_stream(
+    state: SharedState,
+    url: String,
+    pasted_html: Option<String>,
+    source_mode: SourceMode,
+    owner: AuditOwner,
+) -> impl Stream<Item = Result<Event, Infallible>> + Send + 'static {
+    async_stream::stream! {
         let step = |step: AuditStep, message: &str| {
             Ok::<Event, Infallible>(
                 Event::default()
@@ -129,10 +288,17 @@ pub async fn free_audit(
                         });
                         match serialized {
                             Ok((extracted_json, report_json)) => {
+                                let (workspace_id, created_by) = match &owner {
+                                    AuditOwner::Anonymous => (None, None),
+                                    AuditOwner::Workspace(tenant) => (
+                                        Some(tenant.workspace_id.clone()),
+                                        Some(tenant.user_id.clone()),
+                                    ),
+                                };
                                 let new_audit = NewAudit {
                                     id: ulid::Ulid::new().to_string(),
-                                    workspace_id: None,
-                                    created_by_user_id: None,
+                                    workspace_id,
+                                    created_by_user_id: created_by,
                                     target_url: page.url.clone(),
                                     source_mode: match source_mode {
                                         SourceMode::Url => "url",
@@ -147,13 +313,16 @@ pub async fn free_audit(
                                     model_used: state.fireworks.model.clone(),
                                     latency_ms,
                                 };
-                                match persist_and_reload(&state, &new_audit).await {
+                                match persist_and_reload(&state, &new_audit, &owner).await {
                                     Ok(stored) => {
-                                        let public_token = ephemeral::sign(
-                                            &state.cfg.ephemeral_token_secret,
-                                            &stored.id,
-                                        );
-                                        match response_from_stored(&stored, Some(public_token)) {
+                                        let public_token = match &owner {
+                                            AuditOwner::Anonymous => Some(ephemeral::sign(
+                                                &state.cfg.ephemeral_token_secret,
+                                                &stored.id,
+                                            )),
+                                            AuditOwner::Workspace(_) => None,
+                                        };
+                                        match response_from_stored(&stored, public_token) {
                                             Ok(response) => {
                                                 yield Ok(Event::default()
                                                     .event("result")
@@ -178,25 +347,22 @@ pub async fn free_audit(
             }
             Err(error) => yield error_event(&error),
         }
-    };
-
-    Ok(Sse::new(stream).keep_alive(
-        KeepAlive::new()
-            .interval(Duration::from_secs(15))
-            .text("keep-alive"),
-    ))
+    }
 }
 
-/// Persists the audit, then reloads the stored row so `created_at` (and any
-/// DB-side normalization) is authoritative.
 async fn persist_and_reload(
     state: &SharedState,
     new_audit: &NewAudit,
+    owner: &AuditOwner,
 ) -> Result<StoredAudit, AppError> {
     audit_repo::insert(&state.db, new_audit).await?;
-    audit_repo::get_ephemeral_by_id(&state.db, &new_audit.id)
-        .await?
-        .ok_or_else(|| AppError::Internal("audit row vanished after insert".to_string()))
+    let stored = match owner {
+        AuditOwner::Anonymous => audit_repo::get_ephemeral_by_id(&state.db, &new_audit.id).await?,
+        AuditOwner::Workspace(tenant) => {
+            audit_repo::get_for_workspace(&state.db, tenant, &new_audit.id).await?
+        }
+    };
+    stored.ok_or_else(|| AppError::Internal("audit row vanished after insert".to_string()))
 }
 
 fn error_event(error: &AppError) -> Result<Event, Infallible> {
@@ -215,8 +381,7 @@ fn error_event(error: &AppError) -> Result<Event, Infallible> {
         .expect("error event always serializes"))
 }
 
-/// Builds a client `AuditResponse` from a stored audit row. Used by the
-/// public share view (and, on Day 2, the workspace audit endpoints).
+/// Builds a client `AuditResponse` from a stored audit row.
 pub fn response_from_stored(
     stored: &StoredAudit,
     public_token: Option<String>,
