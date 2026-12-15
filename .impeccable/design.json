@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T09:10:00.000Z",
+  "title": "Design System: ProductMend",
+  "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Warm Canvas", "canonical": "#FAFAF8", "tonalRamp": ["#C9C9C2", "#DDDDD6", "#EAEAE4", "#F3F3EE", "#FAFAF8", "#FCFCFA", "#FEFEFD", "#FFFFFF"] },
+      "surface": { "role": "neutral", "displayName": "Surface White", "canonical": "#FFFFFF", "tonalRamp": ["#C7C7C7", "#DCDCDC", "#EBEBEB", "#F5F5F5", "#FAFAFA", "#FDFDFD", "#FFFFFF", "#FFFFFF"] },
+      "subtle": { "role": "neutral", "displayName": "Muted Field", "canonical": "#F3F4F6", "tonalRamp": ["#B9BDC4", "#CDD1D6", "#DDE0E4", "#E9EBEE", "#F3F4F6", "#F7F8F9", "#FBFBFC", "#FFFFFF"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#E5E7EB", "tonalRamp": ["#A6AAB2", "#BEC2C8", "#D1D4D9", "#DEE1E5", "#E5E7EB", "#EDEFF2", "#F5F6F7", "#FFFFFF"] },
+      "border-strong": { "role": "neutral", "displayName": "Strong Border", "canonical": "#D1D5DB", "tonalRamp": ["#8A8F98", "#A5AAB2", "#BBC0C7", "#C9CDD3", "#D1D5DB", "#DFE2E6", "#EDEFF1", "#FFFFFF"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#111315", "tonalRamp": ["#0B0D0E", "#111315", "#1C1F22", "#2A2E33", "#3F454C", "#6B7280", "#A6ADB5", "#E5E7EB"] },
+      "ink-secondary": { "role": "neutral", "displayName": "Ink Secondary", "canonical": "#4B5563", "tonalRamp": ["#232830", "#2F3640", "#3A4250", "#4B5563", "#6B7280", "#9AA1AB", "#C6CBD2", "#EEF0F2"] },
+      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#5C6371", "tonalRamp": ["#2B2F38", "#3A3F4A", "#4A505C", "#5C6371", "#7B8290", "#A6ACB7", "#CDD1D7", "#F1F2F4"] },
+      "emerald": { "role": "primary", "displayName": "Commerce Emerald", "canonical": "#0E7C5B", "tonalRamp": ["#043A2A", "#065440", "#086E52", "#0E7C5B", "#2E9A78", "#5FB79A", "#A7D9C8", "#E9F8F2"] },
+      "emerald-deep": { "role": "primary", "displayName": "Emerald Deep", "canonical": "#0A6247", "tonalRamp": ["#03241A", "#053D2C", "#075038", "#0A6247", "#1C8562", "#4CA687", "#96CCB9", "#E4F5EE"] },
+      "emerald-soft": { "role": "primary", "displayName": "Emerald Soft", "canonical": "#ECFDF5", "tonalRamp": ["#9FC9B8", "#BCDDD0", "#D3EBE2", "#E2F5EC", "#ECFDF5", "#F2FEFA", "#F8FEFC", "#FFFFFF"] },
+      "amber": { "role": "tertiary", "displayName": "Amber", "canonical": "#B45309", "tonalRamp": ["#3F1D02", "#6B3105", "#8F4307", "#B45309", "#D97A2B", "#E9A05F", "#F4CB9F", "#FDF3E6"] },
+      "amber-soft": { "role": "tertiary", "displayName": "Amber Soft", "canonical": "#FFFBEB", "tonalRamp": ["#D6C89A", "#E8DCB8", "#F4EACD", "#FAF3DE", "#FFFBEB", "#FFFDF4", "#FFFEFA", "#FFFFFF"] },
+      "crimson": { "role": "secondary", "displayName": "Crimson", "canonical": "#C81E1E", "tonalRamp": ["#4A0A0A", "#7A1212", "#A31818", "#C81E1E", "#DE4A4A", "#E97C7C", "#F3B5B5", "#FDEDED"] },
+      "crimson-soft": { "role": "secondary", "displayName": "Crimson Soft", "canonical": "#FEF2F2", "tonalRamp": ["#D6A3A3", "#E8C0C0", "#F3D6D6", "#FAE6E6", "#FEF2F2", "#FFF7F7", "#FFFBFB", "#FFFFFF"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "One per page: the landing promise or the report title." },
+      "headline": { "displayName": "Headline", "purpose": "Card and section headings." },
+      "body": { "displayName": "Body", "purpose": "Primary prose, capped at ~74 characters (30rem)." },
+      "body-sm": { "displayName": "Body Small", "purpose": "Secondary prose and in-panel copy, capped at ~75 characters (26rem)." },
+      "label": { "displayName": "Label", "purpose": "Functional micro-labels: field labels, evidence captions, badges. Never an eyebrow above a heading." },
+      "mono": { "displayName": "Mono", "purpose": "Scores, prices, URLs, timestamps, code and JSON-LD, with tabular numerals." }
+    },
+    "shadows": [
+      { "name": "panel", "value": "0 1px 2px rgb(17 19 21 / 0.04), 0 10px 28px -14px rgb(17 19 21 / 0.14)", "purpose": "Dialogs, popovers, the skip link, elevated cards." },
+      { "name": "field", "value": "0 1px 2px rgb(17 19 21 / 0.05)", "purpose": "Buttons and inputs at rest on a surface." }
+    ],
+    "motion": [
+      { "name": "ease-out-150", "value": "150ms ease-out", "purpose": "Color, border, shadow and transform transitions on interactive controls." },
+      { "name": "rise-in", "value": "260ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The single authored entrance for audit results; disabled under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one decisive action on a surface: run the audit, add a member.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Audit &amp; Fix Page</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: 0; border-radius: 6px; background: #0E7C5B; color: #FFFFFF; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgb(17 19 21 / 0.05); cursor: pointer; transition: background-color 150ms ease-out, transform 150ms ease-out; } .ds-btn-primary:hover { background: #0A6247; } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid #0E7C5B; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A supporting action next to a primary one.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Copy report URL</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 1px solid #D1D5DB; border-radius: 6px; background: #FFFFFF; color: #111315; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgb(17 19 21 / 0.05); cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-btn-secondary:hover { border-color: #5C6371; background: #F3F4F6; } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: 2px solid #0E7C5B; outline-offset: 2px; } .ds-btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }"
+    },
+    {
+      "name": "URL Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "The landing's product-URL field; monospace because the value is a URL.",
+      "html": "<label class=\"ds-label\" for=\"ds-url\">Product page URL</label><input id=\"ds-url\" class=\"ds-input\" type=\"url\" placeholder=\"https://yourstore.com/products/example\" />",
+      "css": ".ds-label { display: block; margin-bottom: 6px; color: #111315; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; } .ds-input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #D1D5DB; border-radius: 6px; background: #FFFFFF; color: #111315; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; box-shadow: 0 1px 2px rgb(17 19 21 / 0.05); transition: border-color 150ms ease-out; } .ds-input::placeholder { color: #5C6371; } .ds-input:hover { border-color: #5C6371; } .ds-input:focus-visible { border-color: #0E7C5B; outline: 2px solid #0E7C5B; outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The surface for every panel: white, hairline border, optional header and footer.",
+      "html": "<section class=\"ds-card\"><header class=\"ds-card-header\"><h2 class=\"ds-card-title\">Revenue leaks</h2><span class=\"ds-card-meta\">4 issues found</span></header><div class=\"ds-card-body\">Evidence and fixes live here.</div></section>",
+      "css": ".ds-card { border: 1px solid #E5E7EB; border-radius: 10px; background: #FFFFFF; overflow: hidden; } .ds-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid #E5E7EB; } .ds-card-title { margin: 0; color: #111315; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; } .ds-card-meta { color: #5C6371; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-variant-numeric: tabular-nums; } .ds-card-body { padding: 16px 20px; color: #4B5563; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.6; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Severity and category pills; tinted soft backgrounds with matching text.",
+      "html": "<span class=\"ds-badge ds-badge-danger\">critical</span> <span class=\"ds-badge ds-badge-neutral\">cro</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; border: 1px solid #E5E7EB; background: #F3F4F6; color: #4B5563; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; } .ds-badge-danger { border-color: rgb(200 30 30 / 0.25); background: #FEF2F2; color: #C81E1E; } .ds-badge-success { border-color: rgb(14 124 91 / 0.25); background: #ECFDF5; color: #0E7C5B; } .ds-badge-warn { border-color: rgb(180 83 9 / 0.25); background: #FFFBEB; color: #B45309; }"
+    },
+    {
+      "name": "Score Bar",
+      "kind": "custom",
+      "description": "0-100 score with a tabular mono value and a crisp track; colour follows the score band.",
+      "html": "<div class=\"ds-score\"><div class=\"ds-score-row\"><span class=\"ds-score-label\">CRO <em>Conversion</em></span><span class=\"ds-score-value\">38/100</span></div><div class=\"ds-score-track\"><div class=\"ds-score-fill\" style=\"width: 38%\"></div></div></div>",
+      "css": ".ds-score { display: flex; flex-direction: column; gap: 6px; } .ds-score-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .ds-score-label { color: #111315; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; } .ds-score-label em { margin-left: 8px; color: #5C6371; font-size: 12px; font-style: normal; font-weight: 400; } .ds-score-value { color: #C81E1E; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-score-track { height: 8px; border-radius: 9999px; background: #F3F4F6; overflow: hidden; } .ds-score-fill { height: 100%; border-radius: 9999px; background: #C81E1E; }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "description": "Underlined tabs with a 2px emerald indicator; 44px targets, arrow-key navigation.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Export kit\"><button class=\"ds-tab ds-tab-active\" role=\"tab\" aria-selected=\"true\">Copy</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">JSON-LD</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1px solid #E5E7EB; } .ds-tab { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #4B5563; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: color 150ms ease-out, border-color 150ms ease-out; } .ds-tab:hover { color: #111315; } .ds-tab-active { border-bottom-color: #0E7C5B; color: #0E7C5B; } .ds-tab:focus-visible { outline: 2px solid #0E7C5B; outline-offset: 2px; }"
+    },
+    {
+      "name": "Copy Block",
+      "kind": "custom",
+      "description": "Inset mono panel for copy-paste content with a confirming copy button.",
+      "html": "<div class=\"ds-copy\"><div class=\"ds-copy-head\"><span class=\"ds-copy-label\">Product JSON-LD</span><button class=\"ds-copy-btn\" type=\"button\">Copy</button></div><pre class=\"ds-copy-body\">{ \"@type\": \"Product\" }</pre></div>",
+      "css": ".ds-copy { border-radius: 6px; background: #F3F4F6; overflow: hidden; } .ds-copy-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border-bottom: 1px solid #E5E7EB; } .ds-copy-label { color: #5C6371; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; } .ds-copy-btn { padding: 4px 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #4B5563; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; } .ds-copy-btn:hover { border-color: #E5E7EB; background: #FFFFFF; color: #111315; } .ds-copy-btn:focus-visible { outline: 2px solid #0E7C5B; outline-offset: 2px; } .ds-copy-body { margin: 0; padding: 10px 12px; max-width: 78ch; overflow: auto; color: #111315; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; line-height: 1.7; white-space: pre-wrap; }"
+    },
+    {
+      "name": "Alert",
+      "kind": "custom",
+      "description": "Inline banner for audit errors and status; tinted field, matching border and text.",
+      "html": "<div class=\"ds-alert\" role=\"alert\"><strong class=\"ds-alert-title\">Audit failed</strong><p class=\"ds-alert-body\">The target site returned HTTP 404.</p></div>",
+      "css": ".ds-alert { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid rgb(200 30 30 / 0.3); border-radius: 6px; background: #FEF2F2; color: #C81E1E; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; } .ds-alert-title { font-size: 13px; font-weight: 600; } .ds-alert-body { margin: 0; font-size: 13px; line-height: 1.6; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Merchant's Workbench",
+    "overview": "ProductMend is a precise instrument on a merchant's desk, not a marketing page wearing a dashboard costume. The visitor arrives with a live product URL and a revenue question; the surface exists to answer it quickly, cite the evidence, and hand back something they can ship. Crisp, high-contrast, trustworthy and fast — closer to Linear, Stripe Docs and Raycast in light mode than to an analytics product.\n\nThe visual world is editorial: a strong display headline, a restrained neutral canvas, one deep commerce emerald reserved for actions and improvement, and monospace used strictly where numbers and markup are the content. Every screen is composed from a small set of typed primitives, so the workbench stays legible as it grows (landing → report → workspace → settings).\n\nConfirmed visual rejections (from the product owner): purple/indigo/pink AI gradients, neon glow borders, decorative glassmorphism, generic pastel feature grids, ALL-CAPS eyebrow labels above headings, card-inside-card nesting, emoji as icons, and raw LLM HTML injected into the DOM.",
+    "keyCharacteristics": [
+      "Warm off-white canvas, white surfaces, hairline structure — depth from tone, not shadows.",
+      "One accent (deep commerce emerald) for actions, \"After\" improvements, and high scores.",
+      "Display type carries the voice; data is monospace and tabular; labels are small, tracked caps.",
+      "Calm 150ms transitions and a single authored entrance; nothing else moves."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Emerald means \"act\" or \"improved\". It never decorates a heading, a neutral icon, or a container that is not actionable.", "section": "colors" },
+      { "name": "The Tone-Not-Shadow Rule", "body": "Separate layers with the neutral ramp and hairline borders first; shadows are reserved for floating or elevated surfaces only.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do reserve emerald for actions and improvement; use the neutral ramp for everything else.",
+      "Do use JetBrains Mono with tabular numerals for scores, prices, URLs, evidence and JSON-LD.",
+      "Do separate surfaces with hairlines and the muted field before reaching for a shadow.",
+      "Do compose screens from the eight primitives; add a new primitive only when two pages need it.",
+      "Do cap prose at ~74 characters (30rem for 15px, 26rem for 13px) and keep labels at 11px or larger.",
+      "Do show real states: loading, empty, error, disabled, focus-visible (2px emerald ring).",
+      "Do respect prefers-reduced-motion; the only authored motion is a 260ms rise-in on results."
+    ],
+    "donts": [
+      "Don't use purple/indigo/pink AI gradients, neon glow borders, or decorative glassmorphism.",
+      "Don't build generic three-column feature grids with identical pastel icon boxes.",
+      "Don't put a tiny ALL-CAPS eyebrow label above a heading.",
+      "Don't nest a card inside a card, or a one-sided accent bar down a rounded box.",
+      "Don't use emoji or unicode glyphs as UI icons; draw a 1.75px SVG in the same family.",
+      "Don't inject raw LLM HTML into the DOM; innerHTML is forbidden — render typed fields only.",
+      "Don't use monospace as a \"technical\" costume for prose, or gradients as text fills."
+    ]
+  }
+}

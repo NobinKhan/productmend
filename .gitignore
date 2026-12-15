@@ -28,6 +28,7 @@ frontend/.nitro/
 .agents/
 .claude/
 .codex/
+.serena/
 
 # Logs
 *.log
